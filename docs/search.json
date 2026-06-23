@@ -1,0 +1,226 @@
+[
+  {
+    "objectID": "index.html#qué-haremos-en-esta-práctica",
+    "href": "index.html#qué-haremos-en-esta-práctica",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "¿Qué haremos en esta práctica?",
+    "text": "¿Qué haremos en esta práctica?\nEn esta clase construiremos, paso a paso, una base diaria para estimar la evapotranspiración de referencia y luego convertirla en demanda de agua de cultivo.\nTrabajaremos con dos ambientes contrastantes:\n\nMaracay, como referencia tropical;\nSantiago, como referencia mediterránea.\n\nEl objetivo será entender qué variable climática está empujando la demanda evaporativa para ambas localidades.\nAclaratoria: los nombres de las localidades y sus coordenadas deberán cambiarse por los que ud utilizó en las prácticas anteriores."
+  },
+  {
+    "objectID": "index.html#section",
+    "href": "index.html#section",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "",
+    "text": "En esta práctica se reutilizan las bases meteorológicas previamente sometidas a control de calidad (Nombres con fines didácticos):\n\ndatos_limpios.xlsx = Maracay\ndatos_limpios_2.xlsx = Santiago de Chile\n\nSe calcularán:\n\nPresión de vapor y déficit de presión de vapor.\nRadiación extraterrestre y radiación de cielo despejado.\nRadiación neta.\nETo mediante FAO Penman-Monteith.\nETo mediante Hargreaves-Samani.\nComponentes radiativo y aerodinámico de Penman-Monteith.\nETc mediante una curva didáctica de Kc.\nResúmenes, gráficos y exportación de resultados."
+  },
+  {
+    "objectID": "index.html#resultados-de-aprendizaje",
+    "href": "index.html#resultados-de-aprendizaje",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Resultados de aprendizaje",
+    "text": "Resultados de aprendizaje\nAl finalizar la práctica, podrás:\n\nRevisar unidades y variables mínimas para calcular ETo;\nCalcular presión de vapor, déficit de presión de vapor y radiación neta;\nEstimar ETo mediante FAO Penman–Monteith;\nSeparar el componente radiativo y aerodinámico de la ETo;\nComparar FAO Penman–Monteith con Hargreaves–Samani;\nCalcular ETc mediante coeficientes de cultivo;\nInterpretar diferencias entre climas y meses."
+  },
+  {
+    "objectID": "index.html#cargamos-los-paquetes",
+    "href": "index.html#cargamos-los-paquetes",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Cargamos los paquetes",
+    "text": "Cargamos los paquetes\nlibrary(tidyverse)\nlibrary(lubridate)\nlibrary(openxlsx)"
+  },
+  {
+    "objectID": "index.html#creamos-las-carpetas-para-los-resultados-y-gráficos",
+    "href": "index.html#creamos-las-carpetas-para-los-resultados-y-gráficos",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Creamos las carpetas para los resultados y gráficos",
+    "text": "Creamos las carpetas para los resultados y gráficos\ndir.create(\"resultados\", showWarnings = FALSE)\ndir.create(\"graficos\", showWarnings = FALSE)"
+  },
+  {
+    "objectID": "index.html#importamos-los-datos-de-las-prácticas-anteriores",
+    "href": "index.html#importamos-los-datos-de-las-prácticas-anteriores",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Importamos los datos de las prácticas anteriores",
+    "text": "Importamos los datos de las prácticas anteriores\nAsegúrese de haber guardado los datos en su directorio de trabajo.\ndatos_maracay &lt;- openxlsx::read.xlsx(\n  \"datos_limpios.xlsx\"\n)\n\ndatos_santiago &lt;- openxlsx::read.xlsx(\n  \"datos_limpios_2.xlsx\"\n)"
+  },
+  {
+    "objectID": "index.html#función-para-convertir-la-fecha",
+    "href": "index.html#función-para-convertir-la-fecha",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Función para convertir la fecha",
+    "text": "Función para convertir la fecha\nEsta funcion corrige errores de formato de fecha si los hubiere.\nconvertir_fecha &lt;- function(x) {\n\n  if (inherits(x, \"Date\")) {\n    return(x)\n  }\n\n  if (inherits(x, c(\"POSIXct\", \"POSIXt\"))) {\n    return(as.Date(x))\n  }\n\n  if (is.numeric(x)) {\n    return(as.Date(x, origin = \"1899-12-30\"))\n  }\n\n  fecha_convertida &lt;- suppressWarnings(\n    lubridate::ymd(as.character(x))\n  )\n\n  if (all(is.na(fecha_convertida))) {\n    stop(\n      \"No fue posible convertir la columna fecha. \",\n      \"Revise el formato de la fecha en los archivos Excel.\"\n    )\n  }\n\n  as.Date(fecha_convertida)\n}"
+  },
+  {
+    "objectID": "index.html#verificamos-las-columnas-necesarias",
+    "href": "index.html#verificamos-las-columnas-necesarias",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Verificamos las columnas necesarias",
+    "text": "Verificamos las columnas necesarias\ncolumnas_requeridas &lt;- c(\n  \"fecha\",\n  \"T_media\",\n  \"T_max\",\n  \"T_min\",\n  \"Precipitacion\",\n  \"HR\",\n  \"Viento\",\n  \"Radiacion\"\n)\n\nverificar_columnas &lt;- function(datos, nombre_archivo) {\n\n  faltantes &lt;- setdiff(\n    columnas_requeridas,\n    names(datos)\n  )\n\n  if (length(faltantes) &gt; 0) {\n    stop(\n      paste0(\n        \"En \", nombre_archivo,\n        \" faltan las siguientes columnas: \",\n        paste(faltantes, collapse = \", \")\n      )\n    )\n  }\n}\n\n\nverificar_columnas(\n  datos_maracay,\n  \"datos_limpios(2).xlsx\"\n)\n\nverificar_columnas(\n  datos_santiago,\n  \"datos_limpios_2(1).xlsx\"\n)"
+  },
+  {
+    "objectID": "index.html#identificamos-los-sitios",
+    "href": "index.html#identificamos-los-sitios",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Identificamos los sitios",
+    "text": "Identificamos los sitios\nCambie los nombres y coordenadas de acuerdo a su sitio de interes. Las coordenadas y altitudes se emplean para calcular la radiación extraterrestre, la radiación de cielo despejado y la presión atmosférica.\ndatos_maracay &lt;- datos_maracay |&gt;\n  mutate(\n    fecha = convertir_fecha(fecha),\n    Sitio = \"Maracay\",\n    Zona = \"Tropical\",\n    latitud = 10.2469,\n    longitud = -67.5958,\n    altitud_m = 436\n  )\n\n\ndatos_santiago &lt;- datos_santiago |&gt;\n  mutate(\n    fecha = convertir_fecha(fecha),\n    Sitio = \"Santiago\",\n    Zona = \"Mediterránea\",\n    latitud = -33.4489,\n    longitud = -70.6693,\n    altitud_m = 520\n  )\n\n\n# Unimos las dos localidades\ndatos &lt;- bind_rows(\n  datos_maracay,\n  datos_santiago\n) |&gt;\n  arrange(\n    Sitio,\n    fecha\n  ) |&gt;\n  relocate(\n    fecha,\n    Sitio,\n    Zona,\n    latitud,\n    longitud,\n    altitud_m\n  )"
+  },
+  {
+    "objectID": "index.html#realizamos-un-resumen-estadístico-básico",
+    "href": "index.html#realizamos-un-resumen-estadístico-básico",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Realizamos un resumen estadístico básico",
+    "text": "Realizamos un resumen estadístico básico\nresumen_inicial &lt;- datos |&gt;\n  group_by(\n    Sitio,\n    Zona\n  ) |&gt;\n  summarise(\n    fecha_inicial = min(fecha, na.rm = TRUE),\n    fecha_final = max(fecha, na.rm = TRUE),\n    registros = n(),\n    T_media = mean(T_media, na.rm = TRUE),\n    HR_media = mean(HR, na.rm = TRUE),\n    viento_medio = mean(Viento, na.rm = TRUE),\n    radiacion_media = mean(Radiacion, na.rm = TRUE),\n    precipitacion_total = sum(Precipitacion, na.rm = TRUE),\n    .groups = \"drop\"\n  )\n\nprint(resumen_inicial)"
+  },
+  {
+    "objectID": "index.html#creamos-las-variables-temporales-y-geográficas",
+    "href": "index.html#creamos-las-variables-temporales-y-geográficas",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Creamos las variables temporales y geográficas",
+    "text": "Creamos las variables temporales y geográficas\nmeses_es &lt;- c(\n  \"Ene\", \"Feb\", \"Mar\", \"Abr\",\n  \"May\", \"Jun\", \"Jul\", \"Ago\",\n  \"Sep\", \"Oct\", \"Nov\", \"Dic\"\n)\n\ndatos_eto &lt;- datos |&gt;\n  mutate(\n    dia_juliano = lubridate::yday(fecha),\n    mes_num = lubridate::month(fecha),\n    mes = factor(\n      meses_es[mes_num],\n      levels = meses_es\n    ),\n\n    # Latitud en radianes\n    latitud_rad = latitud * pi / 180\n  )"
+  },
+  {
+    "objectID": "index.html#calculamos-la-presión-de-vapor-y-el-déficit-de-presión-de-vapor",
+    "href": "index.html#calculamos-la-presión-de-vapor-y-el-déficit-de-presión-de-vapor",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Calculamos la presión de vapor y el déficit de presión de vapor",
+    "text": "Calculamos la presión de vapor y el déficit de presión de vapor\ndatos_eto &lt;- datos_eto |&gt;\n  mutate(\n    # Presión de vapor de saturación a Tmax, kPa\n    es_Tmax =\n      0.6108 *\n      exp(\n        (17.27 * T_max) /\n          (T_max + 237.3)\n      ),\n\n    # Presión de vapor de saturación a Tmin, kPa\n    es_Tmin =\n      0.6108 *\n      exp(\n        (17.27 * T_min) /\n          (T_min + 237.3)\n      ),\n\n    # Presión de vapor de saturación media, kPa\n    es =\n      (es_Tmax + es_Tmin) / 2,\n\n    # Presión real de vapor, kPa\n    # Aproximación basada en la humedad relativa media diaria.\n    ea =\n      es * HR / 100,\n\n    # Déficit de presión de vapor, kPa\n    DPV =\n      pmax(\n        es - ea,\n        0\n      )\n  )"
+  },
+  {
+    "objectID": "index.html#calculamos-la-pendiente-de-la-curva-y-constante-psicrométrica",
+    "href": "index.html#calculamos-la-pendiente-de-la-curva-y-constante-psicrométrica",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Calculamos la pendiente de la curva y constante psicrométrica",
+    "text": "Calculamos la pendiente de la curva y constante psicrométrica\ndatos_eto &lt;- datos_eto |&gt;\n  mutate(\n    # Presión de vapor de saturación a temperatura media\n    es_Tmedia =\n      0.6108 *\n      exp(\n        (17.27 * T_media) /\n          (T_media + 237.3)\n      ),\n\n    # Pendiente de la curva de presión de vapor, kPa/°C\n    Delta =\n      4098 * es_Tmedia /\n      ((T_media + 237.3)^2),\n\n    # Presión atmosférica estimada según altitud, kPa\n    Presion_atmosferica =\n      101.3 *\n      (\n        (293 - 0.0065 * altitud_m) /\n          293\n      )^5.26,\n\n    # Constante psicrométrica, kPa/°C\n    gamma =\n      0.000665 *\n      Presion_atmosferica\n  )"
+  },
+  {
+    "objectID": "index.html#calculamos-la-radiación-extraterrestre",
+    "href": "index.html#calculamos-la-radiación-extraterrestre",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Calculamos la radiación extraterrestre",
+    "text": "Calculamos la radiación extraterrestre\ndatos_eto &lt;- datos_eto |&gt;\n  mutate(\n    # Constante solar, MJ m-2 min-1\n    Gsc = 0.0820,\n\n    # Distancia relativa Tierra-Sol\n    dr =\n      1 +\n      0.033 *\n      cos(\n        2 * pi *\n          dia_juliano / 365\n      ),\n\n    # Declinación solar\n    declinacion_solar =\n      0.409 *\n      sin(\n        2 * pi *\n          dia_juliano / 365 -\n          1.39\n      ),\n\n    # Argumento del ángulo horario\n    argumento_ws =\n      -tan(latitud_rad) *\n      tan(declinacion_solar),\n\n    # Evitar valores fuera del dominio de acos()\n    argumento_ws =\n      pmin(\n        pmax(argumento_ws, -1),\n        1\n      ),\n\n    # Ángulo horario al atardecer\n    ws =\n      acos(argumento_ws),\n\n    # Radiación extraterrestre, MJ/m²/día\n    Ra =\n      (24 * 60 / pi) *\n      Gsc *\n      dr *\n      (\n        ws *\n          sin(latitud_rad) *\n          sin(declinacion_solar) +\n          cos(latitud_rad) *\n          cos(declinacion_solar) *\n          sin(ws)\n      )\n  )"
+  },
+  {
+    "objectID": "index.html#calculamos-la-radiación-de-cielo-despejado-y-radiación-neta",
+    "href": "index.html#calculamos-la-radiación-de-cielo-despejado-y-radiación-neta",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Calculamos la radiación de cielo despejado y radiación neta",
+    "text": "Calculamos la radiación de cielo despejado y radiación neta\nEn esta práctica no se descarga nuevamente Rso. Se calcula a partir de Ra y de la altitud mediante la expresión FAO-56.\ndatos_eto &lt;- datos_eto |&gt;\n  mutate(\n    # Radiación solar global observada, MJ/m²/día\n    Rs = Radiacion,\n\n    # Radiación de cielo despejado, MJ/m²/día\n    Rso =\n      (0.75 + 2e-5 * altitud_m) *\n      Ra,\n\n    # Albedo del cultivo de referencia\n    albedo = 0.23,\n\n    # Radiación neta de onda corta, MJ/m²/día\n    Rns =\n      (1 - albedo) *\n      Rs,\n\n    # Temperaturas en Kelvin\n    Tmax_K =\n      T_max + 273.16,\n\n    Tmin_K =\n      T_min + 273.16,\n\n    # Relación entre radiación observada y radiación de cielo despejado\n    Rs_Rso =\n      if_else(\n        Rso &gt; 0,\n        Rs / Rso,\n        NA_real_\n      ),\n\n    # Límite recomendado para evitar valores poco plausibles\n    Rs_Rso =\n      pmin(\n        pmax(Rs_Rso, 0.30),\n        1\n      ),\n\n    # Constante de Stefan-Boltzmann\n    sigma =\n      4.903e-9,\n\n    # Radiación neta de onda larga, MJ/m²/día\n    Rnl =\n      sigma *\n      (\n        (Tmax_K^4 + Tmin_K^4) /\n          2\n      ) *\n      (\n        0.34 -\n          0.14 *\n          sqrt(pmax(ea, 0))\n      ) *\n      (\n        1.35 *\n          Rs_Rso -\n          0.35\n      ),\n\n    # Radiación neta total, MJ/m²/día\n    Rn =\n      Rns - Rnl,\n\n    # Para datos diarios se aproxima G = 0\n    G = 0\n  )"
+  },
+  {
+    "objectID": "index.html#calculamos-la-eto-mediante-fao-penman-monteith",
+    "href": "index.html#calculamos-la-eto-mediante-fao-penman-monteith",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Calculamos la ETo mediante FAO Penman-Monteith",
+    "text": "Calculamos la ETo mediante FAO Penman-Monteith\ndatos_eto &lt;- datos_eto |&gt;\n  mutate(\n    # Denominador común de la ecuación\n    denominador_PM =\n      Delta +\n      gamma *\n      (\n        1 +\n          0.34 *\n          Viento\n      ),\n\n    # Componente radiativo, mm/día\n    ETo_radiativa =\n      (\n        0.408 *\n          Delta *\n          (Rn - G)\n      ) /\n      denominador_PM,\n\n    # Componente aerodinámico, mm/día\n    ETo_aerodinamica =\n      (\n        gamma *\n          (900 / (T_media + 273)) *\n          Viento *\n          DPV\n      ) /\n      denominador_PM,\n\n    # ETo total, mm/día\n    ETo_PM =\n      ETo_radiativa +\n      ETo_aerodinamica,\n\n    # Evitamos valores negativos\n    ETo_PM =\n      pmax(ETo_PM, 0)\n  )"
+  },
+  {
+    "objectID": "index.html#calculamos-eto-mediante-hargreaves-samani",
+    "href": "index.html#calculamos-eto-mediante-hargreaves-samani",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Calculamos ETo mediante Hargreaves-Samani",
+    "text": "Calculamos ETo mediante Hargreaves-Samani\ndatos_eto &lt;- datos_eto |&gt;\n  mutate(\n    # ETo Hargreaves-Samani, mm/día\n    ETo_HS =\n      0.0023 *\n      (T_media + 17.8) *\n      sqrt(\n        pmax(\n          T_max - T_min,\n          0\n        )\n      ) *\n      Ra,\n\n    ETo_HS =\n      pmax(ETo_HS, 0)\n  )"
+  },
+  {
+    "objectID": "index.html#calculamos-etc",
+    "href": "index.html#calculamos-etc",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Calculamos ETc",
+    "text": "Calculamos ETc\nSe utiliza una curva Kc didáctica para un cultivo hipotético de 120 días.\nfecha_inicio_ciclo &lt;- as.Date(\"2024-09-01\")\n\nKc_inicial &lt;- 0.45\nKc_medio   &lt;- 1.15\nKc_final   &lt;- 0.75\n\n\ncalcular_Kc &lt;- function(fecha) {\n\n  dia_ciclo &lt;-\n    as.integer(\n      fecha -\n        fecha_inicio_ciclo\n    ) + 1\n\n  case_when(\n    dia_ciclo &lt; 1 |\n      dia_ciclo &gt; 120 ~\n      NA_real_,\n\n    # Etapa inicial: 20 días\n    dia_ciclo &lt;= 20 ~\n      Kc_inicial,\n\n    # Etapa de desarrollo: 30 días\n    dia_ciclo &lt;= 50 ~\n      Kc_inicial +\n      (\n        dia_ciclo - 20\n      ) *\n      (\n        Kc_medio -\n          Kc_inicial\n      ) / 30,\n\n    # Mitad del ciclo: 40 días\n    dia_ciclo &lt;= 90 ~\n      Kc_medio,\n\n    # Etapa final: 30 días\n    dia_ciclo &lt;= 120 ~\n      Kc_medio -\n      (\n        dia_ciclo - 90\n      ) *\n      (\n        Kc_medio -\n          Kc_final\n      ) / 30\n  )\n}\n\n\ndatos_eto &lt;- datos_eto |&gt;\n  mutate(\n    # Día transcurrido desde el inicio del cultivo\n    dia_ciclo =\n      as.integer(\n        fecha - fecha_inicio_ciclo\n      ) + 1,\n    \n    # Coeficiente de cultivo\n    Kc =\n      calcular_Kc(fecha),\n    \n    # Evapotranspiración del cultivo\n    ETc =\n      Kc * ETo_PM\n  )"
+  },
+  {
+    "objectID": "index.html#realizamos-un-resumen-general",
+    "href": "index.html#realizamos-un-resumen-general",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Realizamos un resumen general",
+    "text": "Realizamos un resumen general\nresumen_general &lt;- datos_eto |&gt;\n  group_by(\n    Sitio,\n    Zona\n  ) |&gt;\n  summarise(\n    ETo_PM_media =\n      mean(ETo_PM, na.rm = TRUE),\n\n    ETo_PM_maxima =\n      max(ETo_PM, na.rm = TRUE),\n\n    ETo_HS_media =\n      mean(ETo_HS, na.rm = TRUE),\n\n    componente_radiativo =\n      mean(ETo_radiativa, na.rm = TRUE),\n\n    componente_aerodinamico =\n      mean(ETo_aerodinamica, na.rm = TRUE),\n\n    DPV_medio =\n      mean(DPV, na.rm = TRUE),\n\n    Rn_media =\n      mean(Rn, na.rm = TRUE),\n\n    precipitacion_total =\n      sum(Precipitacion, na.rm = TRUE),\n\n    .groups = \"drop\"\n  )\n\nprint(resumen_general)"
+  },
+  {
+    "objectID": "index.html#realizamos-un-resumen-mensual",
+    "href": "index.html#realizamos-un-resumen-mensual",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Realizamos un resumen mensual",
+    "text": "Realizamos un resumen mensual\nresumen_mensual &lt;- datos_eto |&gt;\n  group_by(\n    Sitio,\n    mes_num,\n    mes\n  ) |&gt;\n  summarise(\n    ETo_PM =\n      mean(ETo_PM, na.rm = TRUE),\n\n    ETo_HS =\n      mean(ETo_HS, na.rm = TRUE),\n\n    ETo_radiativa =\n      mean(ETo_radiativa, na.rm = TRUE),\n\n    ETo_aerodinamica =\n      mean(ETo_aerodinamica, na.rm = TRUE),\n\n    DPV =\n      mean(DPV, na.rm = TRUE),\n\n    Rn =\n      mean(Rn, na.rm = TRUE),\n\n    Precipitacion =\n      sum(Precipitacion, na.rm = TRUE),\n\n    .groups = \"drop\"\n  ) |&gt;\n  arrange(\n    Sitio,\n    mes_num\n  )\n\nprint(resumen_mensual)"
+  },
+  {
+    "objectID": "index.html#comparamos-los-métodos",
+    "href": "index.html#comparamos-los-métodos",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Comparamos los métodos",
+    "text": "Comparamos los métodos\nmetricas_metodos &lt;- datos_eto |&gt;\n  group_by(Sitio) |&gt;\n  summarise(\n    sesgo_HS_menos_PM =\n      mean(\n        ETo_HS -\n          ETo_PM,\n        na.rm = TRUE\n      ),\n\n    MAE =\n      mean(\n        abs(\n          ETo_HS -\n            ETo_PM\n        ),\n        na.rm = TRUE\n      ),\n\n    RMSE =\n      sqrt(\n        mean(\n          (\n            ETo_HS -\n              ETo_PM\n          )^2,\n          na.rm = TRUE\n        )\n      ),\n\n    R2 =\n      cor(\n        ETo_PM,\n        ETo_HS,\n        use = \"complete.obs\"\n      )^2,\n\n    .groups = \"drop\"\n  )\n\nprint(metricas_metodos)"
+  },
+  {
+    "objectID": "index.html#resumen-del-ciclo-de-cultivo",
+    "href": "index.html#resumen-del-ciclo-de-cultivo",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Resumen del ciclo de cultivo",
+    "text": "Resumen del ciclo de cultivo\nresumen_ciclo &lt;- datos_eto |&gt;\n  filter(\n    !is.na(ETc)\n  ) |&gt;\n  group_by(Sitio) |&gt;\n  summarise(\n    inicio_ciclo =\n      min(fecha),\n\n    final_ciclo =\n      max(fecha),\n\n    ETo_acumulada =\n      sum(ETo_PM, na.rm = TRUE),\n\n    ETc_acumulada =\n      sum(ETc, na.rm = TRUE),\n\n    .groups = \"drop\"\n  )\n\nprint(resumen_ciclo)"
+  },
+  {
+    "objectID": "index.html#procedemos-a-realiza-el-apartado-gráfico",
+    "href": "index.html#procedemos-a-realiza-el-apartado-gráfico",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Procedemos a realiza el apartado gráfico",
+    "text": "Procedemos a realiza el apartado gráfico\nETo diaria\ngrafico_eto_diaria &lt;- ggplot(\n  datos_eto,\n  aes(\n    x = fecha,\n    y = ETo_PM,\n    color = Sitio\n  )\n) +\n  geom_line(\n    linewidth = 0.8\n  ) +\n  labs(\n    title = \"Evapotranspiración de referencia diaria\",\n    subtitle = \"Método FAO Penman-Monteith\",\n    x = \"Fecha\",\n    y = \"ETo (mm/día)\",\n    color = \"Sitio\"\n  ) +\n  theme_bw(\n    base_size = 13\n  )\n\nprint(grafico_eto_diaria)\n\nggsave(\n  \"graficos/01_eto_diaria.png\",\n  grafico_eto_diaria,\n  width = 11,\n  height = 6,\n  dpi = 300\n)"
+  },
+  {
+    "objectID": "index.html#section-1",
+    "href": "index.html#section-1",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "",
+    "text": "ETo mensual\ngrafico_eto_mensual &lt;- ggplot(\n  resumen_mensual,\n  aes(\n    x = mes,\n    y = ETo_PM,\n    fill = Sitio\n  )\n) +\n  geom_col(\n    position = \"dodge\"\n  ) +\n  labs(\n    title = \"ETo promedio mensual\",\n    x = \"Mes\",\n    y = \"ETo promedio (mm/día)\",\n    fill = \"Sitio\"\n  ) +\n  theme_minimal(\n    base_size = 13\n  )\n\nprint(grafico_eto_mensual)\n\nggsave(\n  \"graficos/02_eto_mensual.png\",\n  grafico_eto_mensual,\n  width = 10,\n  height = 6,\n  dpi = 300\n)"
+  },
+  {
+    "objectID": "index.html#section-2",
+    "href": "index.html#section-2",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "",
+    "text": "Componentes de Penman-Monteith\ncomponentes_mensuales &lt;- resumen_mensual |&gt;\n  select(\n    Sitio,\n    mes,\n    ETo_radiativa,\n    ETo_aerodinamica\n  ) |&gt;\n  pivot_longer(\n    cols = c(\n      ETo_radiativa,\n      ETo_aerodinamica\n    ),\n    names_to = \"Componente\",\n    values_to = \"ETo\"\n  ) |&gt;\n  mutate(\n    Componente =\n      recode(\n        Componente,\n        ETo_radiativa =\n          \"Componente radiativo\",\n        ETo_aerodinamica =\n          \"Componente aerodinámico\"\n      )\n  )\n\n\ngrafico_componentes &lt;- ggplot(\n  componentes_mensuales,\n  aes(\n    x = mes,\n    y = ETo,\n    fill = Componente\n  )\n) +\n  geom_col() +\n  facet_wrap(\n    ~ Sitio,\n    ncol = 1\n  ) +\n  labs(\n    title = \"Partición de la ETo FAO Penman-Monteith\",\n    x = \"Mes\",\n    y = \"ETo promedio (mm/día)\",\n    fill = \"Componente\"\n  ) +\n  theme_minimal(\n    base_size = 13\n  )\n\nprint(grafico_componentes)\n\nggsave(\n  \"graficos/03_componentes_eto.png\",\n  grafico_componentes,\n  width = 10,\n  height = 8,\n  dpi = 300\n)"
+  },
+  {
+    "objectID": "index.html#section-3",
+    "href": "index.html#section-3",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "",
+    "text": "Comparación Penman-Monteith y Hargreaves-Samani \nmetodos_mensuales &lt;- resumen_mensual |&gt;\n  select(\n    Sitio,\n    mes,\n    ETo_PM,\n    ETo_HS\n  ) |&gt;\n  pivot_longer(\n    cols = c(\n      ETo_PM,\n      ETo_HS\n    ),\n    names_to = \"Metodo\",\n    values_to = \"ETo\"\n  ) |&gt;\n  mutate(\n    Metodo = recode(\n      Metodo,\n      ETo_PM = \"Penman-Monteith\",\n      ETo_HS = \"Hargreaves-Samani\"\n    )\n  )\n\ngrafico_metodos &lt;- ggplot(\n  metodos_mensuales,\n  aes(\n    x = mes,\n    y = ETo,\n    color = Metodo,\n    group = Metodo\n  )\n) +\n  geom_line(\n    linewidth = 1\n  ) +\n  geom_point(\n    size = 2\n  ) +\n  facet_wrap(\n    ~ Sitio,\n    ncol = 1\n  ) +\n  labs(\n    title = \"Comparación mensual de los métodos de ETo\",\n    x = \"Mes\",\n    y = \"ETo promedio (mm/día)\",\n    color = \"Método\"\n  ) +\n  theme_bw(\n    base_size = 13\n  )\n\nprint(grafico_metodos)\n\nggsave(\n  \"graficos/04_comparacion_metodos.png\",\n  grafico_metodos,\n  width = 8,\n  height = 7,\n  dpi = 300\n)"
+  },
+  {
+    "objectID": "index.html#section-4",
+    "href": "index.html#section-4",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "",
+    "text": "ETo y ETc\ndatos_ciclo &lt;- datos_eto |&gt;\n  filter(\n    dia_ciclo &gt;= 1,\n    dia_ciclo &lt;= 120\n  )\n\n# 19.5.1 Gráfico de evolucion del Kc --------------------\n\ngrafico_kc &lt;- datos_ciclo |&gt;\n  distinct(\n    dia_ciclo,\n    Kc\n  ) |&gt;\n  ggplot(\n    aes(\n      x = dia_ciclo,\n      y = Kc\n    )\n  ) +\n  geom_line(\n    linewidth = 1\n  ) +\n  geom_vline(\n    xintercept = c(\n      20,\n      50,\n      90\n    ),\n    linetype = \"dashed\"\n  ) +\n  annotate(\n    \"text\",\n    x = 10,\n    y = 1.25,\n    label = \"Inicial\"\n  ) +\n  annotate(\n    \"text\",\n    x = 35,\n    y = 1.25,\n    label = \"Desarrollo\"\n  ) +\n  annotate(\n    \"text\",\n    x = 70,\n    y = 1.25,\n    label = \"Media\"\n  ) +\n  annotate(\n    \"text\",\n    x = 105,\n    y = 1.25,\n    label = \"Final\"\n  ) +\n  labs(\n    title = \"Variación del coeficiente de cultivo\",\n    subtitle = \"Curva didáctica de Kc durante un ciclo de 120 días\",\n    x = \"Día del ciclo\",\n    y = \"Coeficiente de cultivo (Kc)\"\n  ) +\n  scale_x_continuous(\n    breaks = seq(\n      0,\n      120,\n      by = 10\n    )\n  ) +\n  theme_bw(\n    base_size = 13\n  )\n\nprint(grafico_kc)\n\n\nggsave(\n  \"graficos/evolucion_Kc.png\",\n  grafico_kc,\n  width = 10,\n  height = 8,\n  dpi = 300\n)"
+  },
+  {
+    "objectID": "index.html#section-5",
+    "href": "index.html#section-5",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "",
+    "text": "Gráfico comparativo ETo y ETc\ndatos_ciclo_largo &lt;- datos_ciclo |&gt;\n  select(\n    Sitio,\n    dia_ciclo,\n    ETo_PM,\n    ETc\n  ) |&gt;\n  pivot_longer(\n    cols = c(\n      ETo_PM,\n      ETc\n    ),\n    names_to = \"Variable\",\n    values_to = \"Evapotranspiracion\"\n  ) |&gt;\n  mutate(\n    Variable =\n      recode(\n        Variable,\n        ETo_PM = \"ETo de referencia\",\n        ETc = \"ETc del cultivo\"\n      )\n  )\n\ngrafico_etc &lt;- ggplot(\n  datos_ciclo_largo,\n  aes(\n    x = dia_ciclo,\n    y = Evapotranspiracion,\n    color = Variable\n  )\n) +\n  geom_line(\n    linewidth = 0.9\n  ) +\n  geom_vline(\n    xintercept = c(\n      20,\n      50,\n      90\n    ),\n    linetype = \"dashed\",\n    alpha = 0.6\n  ) +\n  facet_wrap(\n    ~ Sitio,\n    ncol = 1\n  ) +\n  labs(\n    title = \"Efecto del coeficiente de cultivo sobre la evapotranspiración\",\n    subtitle = \"Comparación entre la ETo de referencia y la ETc durante el ciclo\",\n    x = \"Día del ciclo\",\n    y = \"Evapotranspiración (mm/día)\",\n    color = NULL\n  ) +\n  scale_x_continuous(\n    breaks = seq(\n      0,\n      120,\n      by = 10\n    )\n  ) +\n  theme_bw(\n    base_size = 13\n  )\n\nprint(grafico_etc)\n\nggsave(\n  \"graficos/06_eto_etc_ciclo.png\",\n  grafico_etc,\n  width = 10,\n  height = 8,\n  dpi = 300\n)"
+  },
+  {
+    "objectID": "index.html#exportamos-los-resultados",
+    "href": "index.html#exportamos-los-resultados",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Exportamos los resultados",
+    "text": "Exportamos los resultados\nopenxlsx::write.xlsx(\n  list(\n    datos_diarios =\n      datos_eto,\n\n    resumen_inicial =\n      resumen_inicial,\n\n    resumen_general =\n      resumen_general,\n\n    resumen_mensual =\n      resumen_mensual,\n\n    comparacion_metodos =\n      metricas_metodos,\n\n    resumen_ciclo =\n      resumen_ciclo\n  ),\n  file =\n    \"resultados/resultados_practica_evapotranspiracion.xlsx\",\n  overwrite = TRUE\n)\n\n\nreadr::write_csv(\n  datos_eto,\n  \"resultados/datos_diarios_evapotranspiracion.csv\"\n)"
+  },
+  {
+    "objectID": "index.html#ahora-es-tu-turno",
+    "href": "index.html#ahora-es-tu-turno",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "Ahora es tu turno:",
+    "text": "Ahora es tu turno:\n1.Ejecute el script, genere los archivos producto del procesamiento y los gráficos, cambiando los nombres de las localidades y las coordenadas en las líneas de comando donde se lo solicite.\n2.Realice un informe donde muestre los resultados del procesamiento, respondiendo las preguntas a continuación.👉\n3.Cargue este informe en el apartado correspondiente del campus virtual"
+  },
+  {
+    "objectID": "index.html#section-6",
+    "href": "index.html#section-6",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "",
+    "text": "Compare el comportamiento anual de la ETo entre localidades. ¿Cuál sitio presenta una estacionalidad más marcada y qué factores climáticos podrían explicarla?\n¿En qué meses se registran los valores más altos y más bajos de ETo en cada localidad? Relacione estos resultados con las diferencias entre un clima tropical y uno mediterráneo.\nAnalice la contribución de los componentes radiativo y aerodinámico de Penman-Monteith. ¿Cuál predomina en cada sitio y cómo influye en la ETo estimada?\nCompare los resultados obtenidos mediante Penman-Monteith y Hargreaves-Samani. ¿En qué localidad se observan mayores diferencias entre ambos métodos y por qué?\nA partir del sesgo, MAE, RMSE y R², evalúe el comportamiento del método Hargreaves-Samani respecto a Penman-Monteith en cada localidad."
+  },
+  {
+    "objectID": "index.html#section-7",
+    "href": "index.html#section-7",
+    "title": "Cálculo e interpretación de la evapotranspiración",
+    "section": "",
+    "text": "Analice la curva de Kc durante las cuatro etapas del cultivo. ¿Cómo influyen los cambios del coeficiente de cultivo sobre la ETc?\nExplique por qué la ETc es inferior a la ETo durante la etapa inicial y puede superar la ETo durante la etapa media del ciclo.\nCompare la ETo acumulada y la ETc acumulada del ciclo entre localidades. ¿En cuál localidad sería mayor la demanda de agua del cultivo y qué implicaciones tendría para el manejo del riego?"
+  }
+]

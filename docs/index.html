@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/tabby.min.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-23bbe8b5e4efc1e257f6d59dce478b08.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.37">
+
+  <meta name="author" content="Prof.&nbsp;Miguel Silva">
+  <title>Cálculo e interpretación de la evapotranspiración</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #e1e4e8; background-color: #24292e; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #e1e4e8; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #f97583; } /* Attribute */
+    code span.bn { color: #79b8ff; } /* BaseN */
+    code span.bu { color: #f97583; } /* BuiltIn */
+    code span.cf { color: #f97583; } /* ControlFlow */
+    code span.ch { color: #9ecbff; } /* Char */
+    code span.cn { color: #79b8ff; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #f97583; } /* DataType */
+    code span.dv { color: #79b8ff; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #f97583; font-weight: bold; } /* Extension */
+    code span.fl { color: #79b8ff; } /* Float */
+    code span.fu { color: #b392f0; } /* Function */
+    code span.im { color: #9ecbff; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #f97583; } /* Keyword */
+    code span.op { color: #e1e4e8; } /* Operator */
+    code span.ot { color: #b392f0; } /* Other */
+    code span.pp { color: #f97583; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #79b8ff; } /* SpecialChar */
+    code span.ss { color: #9ecbff; } /* SpecialString */
+    code span.st { color: #9ecbff; } /* String */
+    code span.va { color: #ffab70; } /* Variable */
+    code span.vs { color: #9ecbff; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-9a8800e84c537ce97bb709bda06d6928.css">
+  <link href="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-dark">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Cálculo e interpretación de la evapotranspiración</h1>
+  <p class="subtitle">Sesión practica 5</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Prof.&nbsp;Miguel Silva 
+</div>
+</div>
+</div>
+
+</section>
+<section id="qué-haremos-en-esta-práctica" class="slide level2 center">
+<h2>¿Qué haremos en esta práctica?</h2>
+<p>En esta clase construiremos, paso a paso, una base diaria para estimar la <strong>evapotranspiración de referencia</strong> y luego convertirla en demanda de agua de cultivo.</p>
+<p>Trabajaremos con dos ambientes contrastantes:</p>
+<ul>
+<li><strong>Maracay</strong>, como referencia tropical;</li>
+<li><strong>Santiago</strong>, como referencia mediterránea.</li>
+</ul>
+<p>El objetivo será entender qué variable climática está empujando la demanda evaporativa para ambas localidades.</p>
+<p><strong>Aclaratoria</strong>: los nombres de las localidades y sus coordenadas deberán cambiarse por los que ud utilizó en las prácticas anteriores.</p>
+</section>
+<section id="section" class="slide level2">
+<h2></h2>
+<p>En esta práctica se reutilizan las bases meteorológicas previamente sometidas a control de calidad (Nombres con fines didácticos):</p>
+<ul>
+<li>datos_limpios.xlsx = Maracay</li>
+<li>datos_limpios_2.xlsx = Santiago de Chile</li>
+</ul>
+<p>Se calcularán:</p>
+<ul>
+<li>Presión de vapor y déficit de presión de vapor.</li>
+<li>Radiación extraterrestre y radiación de cielo despejado.</li>
+<li>Radiación neta.</li>
+<li>ETo mediante FAO Penman-Monteith.</li>
+<li>ETo mediante Hargreaves-Samani.</li>
+<li>Componentes radiativo y aerodinámico de Penman-Monteith.</li>
+<li>ETc mediante una curva didáctica de Kc.</li>
+<li>Resúmenes, gráficos y exportación de resultados.</li>
+</ul>
+</section>
+<section id="resultados-de-aprendizaje" class="slide level2">
+<h2>Resultados de aprendizaje</h2>
+<p>Al finalizar la práctica, podrás:</p>
+<ul>
+<li>Revisar unidades y variables mínimas para calcular ETo;</li>
+<li>Calcular presión de vapor, déficit de presión de vapor y radiación neta;</li>
+<li>Estimar ETo mediante <strong>FAO Penman–Monteith</strong>;</li>
+<li>Separar el componente radiativo y aerodinámico de la ETo;</li>
+<li>Comparar FAO Penman–Monteith con <strong>Hargreaves–Samani</strong>;</li>
+<li>Calcular ETc mediante coeficientes de cultivo;</li>
+<li>Interpretar diferencias entre climas y meses.</li>
+</ul>
+</section>
+<section id="cargamos-los-paquetes" class="slide level2 center">
+<h2>Cargamos los paquetes</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb1-3"><a></a><span class="fu">library</span>(openxlsx)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="creamos-las-carpetas-para-los-resultados-y-gráficos" class="slide level2 center">
+<h2>Creamos las carpetas para los resultados y gráficos</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">dir.create</span>(<span class="st">"resultados"</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-2"><a></a><span class="fu">dir.create</span>(<span class="st">"graficos"</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="importamos-los-datos-de-las-prácticas-anteriores" class="slide level2 center">
+<h2>Importamos los datos de las prácticas anteriores</h2>
+<p>Asegúrese de haber guardado los datos en su directorio de trabajo.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>datos_maracay <span class="ot">&lt;-</span> openxlsx<span class="sc">::</span><span class="fu">read.xlsx</span>(</span>
+<span id="cb3-2"><a></a>  <span class="st">"datos_limpios.xlsx"</span></span>
+<span id="cb3-3"><a></a>)</span>
+<span id="cb3-4"><a></a></span>
+<span id="cb3-5"><a></a>datos_santiago <span class="ot">&lt;-</span> openxlsx<span class="sc">::</span><span class="fu">read.xlsx</span>(</span>
+<span id="cb3-6"><a></a>  <span class="st">"datos_limpios_2.xlsx"</span></span>
+<span id="cb3-7"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="función-para-convertir-la-fecha" class="slide level2 center">
+<h2>Función para convertir la fecha</h2>
+<p>Esta funcion corrige errores de formato de fecha si los hubiere.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a>convertir_fecha <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb4-2"><a></a></span>
+<span id="cb4-3"><a></a>  <span class="cf">if</span> (<span class="fu">inherits</span>(x, <span class="st">"Date"</span>)) {</span>
+<span id="cb4-4"><a></a>    <span class="fu">return</span>(x)</span>
+<span id="cb4-5"><a></a>  }</span>
+<span id="cb4-6"><a></a></span>
+<span id="cb4-7"><a></a>  <span class="cf">if</span> (<span class="fu">inherits</span>(x, <span class="fu">c</span>(<span class="st">"POSIXct"</span>, <span class="st">"POSIXt"</span>))) {</span>
+<span id="cb4-8"><a></a>    <span class="fu">return</span>(<span class="fu">as.Date</span>(x))</span>
+<span id="cb4-9"><a></a>  }</span>
+<span id="cb4-10"><a></a></span>
+<span id="cb4-11"><a></a>  <span class="cf">if</span> (<span class="fu">is.numeric</span>(x)) {</span>
+<span id="cb4-12"><a></a>    <span class="fu">return</span>(<span class="fu">as.Date</span>(x, <span class="at">origin =</span> <span class="st">"1899-12-30"</span>))</span>
+<span id="cb4-13"><a></a>  }</span>
+<span id="cb4-14"><a></a></span>
+<span id="cb4-15"><a></a>  fecha_convertida <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(</span>
+<span id="cb4-16"><a></a>    lubridate<span class="sc">::</span><span class="fu">ymd</span>(<span class="fu">as.character</span>(x))</span>
+<span id="cb4-17"><a></a>  )</span>
+<span id="cb4-18"><a></a></span>
+<span id="cb4-19"><a></a>  <span class="cf">if</span> (<span class="fu">all</span>(<span class="fu">is.na</span>(fecha_convertida))) {</span>
+<span id="cb4-20"><a></a>    <span class="fu">stop</span>(</span>
+<span id="cb4-21"><a></a>      <span class="st">"No fue posible convertir la columna fecha. "</span>,</span>
+<span id="cb4-22"><a></a>      <span class="st">"Revise el formato de la fecha en los archivos Excel."</span></span>
+<span id="cb4-23"><a></a>    )</span>
+<span id="cb4-24"><a></a>  }</span>
+<span id="cb4-25"><a></a></span>
+<span id="cb4-26"><a></a>  <span class="fu">as.Date</span>(fecha_convertida)</span>
+<span id="cb4-27"><a></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="verificamos-las-columnas-necesarias" class="slide level2">
+<h2>Verificamos las columnas necesarias</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a>columnas_requeridas <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb5-2"><a></a>  <span class="st">"fecha"</span>,</span>
+<span id="cb5-3"><a></a>  <span class="st">"T_media"</span>,</span>
+<span id="cb5-4"><a></a>  <span class="st">"T_max"</span>,</span>
+<span id="cb5-5"><a></a>  <span class="st">"T_min"</span>,</span>
+<span id="cb5-6"><a></a>  <span class="st">"Precipitacion"</span>,</span>
+<span id="cb5-7"><a></a>  <span class="st">"HR"</span>,</span>
+<span id="cb5-8"><a></a>  <span class="st">"Viento"</span>,</span>
+<span id="cb5-9"><a></a>  <span class="st">"Radiacion"</span></span>
+<span id="cb5-10"><a></a>)</span>
+<span id="cb5-11"><a></a></span>
+<span id="cb5-12"><a></a>verificar_columnas <span class="ot">&lt;-</span> <span class="cf">function</span>(datos, nombre_archivo) {</span>
+<span id="cb5-13"><a></a></span>
+<span id="cb5-14"><a></a>  faltantes <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(</span>
+<span id="cb5-15"><a></a>    columnas_requeridas,</span>
+<span id="cb5-16"><a></a>    <span class="fu">names</span>(datos)</span>
+<span id="cb5-17"><a></a>  )</span>
+<span id="cb5-18"><a></a></span>
+<span id="cb5-19"><a></a>  <span class="cf">if</span> (<span class="fu">length</span>(faltantes) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb5-20"><a></a>    <span class="fu">stop</span>(</span>
+<span id="cb5-21"><a></a>      <span class="fu">paste0</span>(</span>
+<span id="cb5-22"><a></a>        <span class="st">"En "</span>, nombre_archivo,</span>
+<span id="cb5-23"><a></a>        <span class="st">" faltan las siguientes columnas: "</span>,</span>
+<span id="cb5-24"><a></a>        <span class="fu">paste</span>(faltantes, <span class="at">collapse =</span> <span class="st">", "</span>)</span>
+<span id="cb5-25"><a></a>      )</span>
+<span id="cb5-26"><a></a>    )</span>
+<span id="cb5-27"><a></a>  }</span>
+<span id="cb5-28"><a></a>}</span>
+<span id="cb5-29"><a></a></span>
+<span id="cb5-30"><a></a></span>
+<span id="cb5-31"><a></a><span class="fu">verificar_columnas</span>(</span>
+<span id="cb5-32"><a></a>  datos_maracay,</span>
+<span id="cb5-33"><a></a>  <span class="st">"datos_limpios(2).xlsx"</span></span>
+<span id="cb5-34"><a></a>)</span>
+<span id="cb5-35"><a></a></span>
+<span id="cb5-36"><a></a><span class="fu">verificar_columnas</span>(</span>
+<span id="cb5-37"><a></a>  datos_santiago,</span>
+<span id="cb5-38"><a></a>  <span class="st">"datos_limpios_2(1).xlsx"</span></span>
+<span id="cb5-39"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="identificamos-los-sitios" class="slide level2">
+<h2>Identificamos los sitios</h2>
+<p>Cambie los nombres y coordenadas de acuerdo a su sitio de interes. Las coordenadas y altitudes se emplean para calcular la radiación extraterrestre, la radiación de cielo despejado y la presión atmosférica.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a>datos_maracay <span class="ot">&lt;-</span> datos_maracay <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-3"><a></a>    <span class="at">fecha =</span> <span class="fu">convertir_fecha</span>(fecha),</span>
+<span id="cb6-4"><a></a>    <span class="at">Sitio =</span> <span class="st">"Maracay"</span>,</span>
+<span id="cb6-5"><a></a>    <span class="at">Zona =</span> <span class="st">"Tropical"</span>,</span>
+<span id="cb6-6"><a></a>    <span class="at">latitud =</span> <span class="fl">10.2469</span>,</span>
+<span id="cb6-7"><a></a>    <span class="at">longitud =</span> <span class="sc">-</span><span class="fl">67.5958</span>,</span>
+<span id="cb6-8"><a></a>    <span class="at">altitud_m =</span> <span class="dv">436</span></span>
+<span id="cb6-9"><a></a>  )</span>
+<span id="cb6-10"><a></a></span>
+<span id="cb6-11"><a></a></span>
+<span id="cb6-12"><a></a>datos_santiago <span class="ot">&lt;-</span> datos_santiago <span class="sc">|&gt;</span></span>
+<span id="cb6-13"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-14"><a></a>    <span class="at">fecha =</span> <span class="fu">convertir_fecha</span>(fecha),</span>
+<span id="cb6-15"><a></a>    <span class="at">Sitio =</span> <span class="st">"Santiago"</span>,</span>
+<span id="cb6-16"><a></a>    <span class="at">Zona =</span> <span class="st">"Mediterránea"</span>,</span>
+<span id="cb6-17"><a></a>    <span class="at">latitud =</span> <span class="sc">-</span><span class="fl">33.4489</span>,</span>
+<span id="cb6-18"><a></a>    <span class="at">longitud =</span> <span class="sc">-</span><span class="fl">70.6693</span>,</span>
+<span id="cb6-19"><a></a>    <span class="at">altitud_m =</span> <span class="dv">520</span></span>
+<span id="cb6-20"><a></a>  )</span>
+<span id="cb6-21"><a></a></span>
+<span id="cb6-22"><a></a></span>
+<span id="cb6-23"><a></a><span class="co"># Unimos las dos localidades</span></span>
+<span id="cb6-24"><a></a>datos <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb6-25"><a></a>  datos_maracay,</span>
+<span id="cb6-26"><a></a>  datos_santiago</span>
+<span id="cb6-27"><a></a>) <span class="sc">|&gt;</span></span>
+<span id="cb6-28"><a></a>  <span class="fu">arrange</span>(</span>
+<span id="cb6-29"><a></a>    Sitio,</span>
+<span id="cb6-30"><a></a>    fecha</span>
+<span id="cb6-31"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb6-32"><a></a>  <span class="fu">relocate</span>(</span>
+<span id="cb6-33"><a></a>    fecha,</span>
+<span id="cb6-34"><a></a>    Sitio,</span>
+<span id="cb6-35"><a></a>    Zona,</span>
+<span id="cb6-36"><a></a>    latitud,</span>
+<span id="cb6-37"><a></a>    longitud,</span>
+<span id="cb6-38"><a></a>    altitud_m</span>
+<span id="cb6-39"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="realizamos-un-resumen-estadístico-básico" class="slide level2">
+<h2>Realizamos un resumen estadístico básico</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>resumen_inicial <span class="ot">&lt;-</span> datos <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a></a>  <span class="fu">group_by</span>(</span>
+<span id="cb7-3"><a></a>    Sitio,</span>
+<span id="cb7-4"><a></a>    Zona</span>
+<span id="cb7-5"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb7-6"><a></a>  <span class="fu">summarise</span>(</span>
+<span id="cb7-7"><a></a>    <span class="at">fecha_inicial =</span> <span class="fu">min</span>(fecha, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-8"><a></a>    <span class="at">fecha_final =</span> <span class="fu">max</span>(fecha, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-9"><a></a>    <span class="at">registros =</span> <span class="fu">n</span>(),</span>
+<span id="cb7-10"><a></a>    <span class="at">T_media =</span> <span class="fu">mean</span>(T_media, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-11"><a></a>    <span class="at">HR_media =</span> <span class="fu">mean</span>(HR, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-12"><a></a>    <span class="at">viento_medio =</span> <span class="fu">mean</span>(Viento, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-13"><a></a>    <span class="at">radiacion_media =</span> <span class="fu">mean</span>(Radiacion, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-14"><a></a>    <span class="at">precipitacion_total =</span> <span class="fu">sum</span>(Precipitacion, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-15"><a></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb7-16"><a></a>  )</span>
+<span id="cb7-17"><a></a></span>
+<span id="cb7-18"><a></a><span class="fu">print</span>(resumen_inicial)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="creamos-las-variables-temporales-y-geográficas" class="slide level2">
+<h2>Creamos las variables temporales y geográficas</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a>meses_es <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb8-2"><a></a>  <span class="st">"Ene"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Abr"</span>,</span>
+<span id="cb8-3"><a></a>  <span class="st">"May"</span>, <span class="st">"Jun"</span>, <span class="st">"Jul"</span>, <span class="st">"Ago"</span>,</span>
+<span id="cb8-4"><a></a>  <span class="st">"Sep"</span>, <span class="st">"Oct"</span>, <span class="st">"Nov"</span>, <span class="st">"Dic"</span></span>
+<span id="cb8-5"><a></a>)</span>
+<span id="cb8-6"><a></a></span>
+<span id="cb8-7"><a></a>datos_eto <span class="ot">&lt;-</span> datos <span class="sc">|&gt;</span></span>
+<span id="cb8-8"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-9"><a></a>    <span class="at">dia_juliano =</span> lubridate<span class="sc">::</span><span class="fu">yday</span>(fecha),</span>
+<span id="cb8-10"><a></a>    <span class="at">mes_num =</span> lubridate<span class="sc">::</span><span class="fu">month</span>(fecha),</span>
+<span id="cb8-11"><a></a>    <span class="at">mes =</span> <span class="fu">factor</span>(</span>
+<span id="cb8-12"><a></a>      meses_es[mes_num],</span>
+<span id="cb8-13"><a></a>      <span class="at">levels =</span> meses_es</span>
+<span id="cb8-14"><a></a>    ),</span>
+<span id="cb8-15"><a></a></span>
+<span id="cb8-16"><a></a>    <span class="co"># Latitud en radianes</span></span>
+<span id="cb8-17"><a></a>    <span class="at">latitud_rad =</span> latitud <span class="sc">*</span> pi <span class="sc">/</span> <span class="dv">180</span></span>
+<span id="cb8-18"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="calculamos-la-presión-de-vapor-y-el-déficit-de-presión-de-vapor" class="slide level2">
+<h2>Calculamos la presión de vapor y el déficit de presión de vapor</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>datos_eto <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb9-3"><a></a>    <span class="co"># Presión de vapor de saturación a Tmax, kPa</span></span>
+<span id="cb9-4"><a></a>    <span class="at">es_Tmax =</span></span>
+<span id="cb9-5"><a></a>      <span class="fl">0.6108</span> <span class="sc">*</span></span>
+<span id="cb9-6"><a></a>      <span class="fu">exp</span>(</span>
+<span id="cb9-7"><a></a>        (<span class="fl">17.27</span> <span class="sc">*</span> T_max) <span class="sc">/</span></span>
+<span id="cb9-8"><a></a>          (T_max <span class="sc">+</span> <span class="fl">237.3</span>)</span>
+<span id="cb9-9"><a></a>      ),</span>
+<span id="cb9-10"><a></a></span>
+<span id="cb9-11"><a></a>    <span class="co"># Presión de vapor de saturación a Tmin, kPa</span></span>
+<span id="cb9-12"><a></a>    <span class="at">es_Tmin =</span></span>
+<span id="cb9-13"><a></a>      <span class="fl">0.6108</span> <span class="sc">*</span></span>
+<span id="cb9-14"><a></a>      <span class="fu">exp</span>(</span>
+<span id="cb9-15"><a></a>        (<span class="fl">17.27</span> <span class="sc">*</span> T_min) <span class="sc">/</span></span>
+<span id="cb9-16"><a></a>          (T_min <span class="sc">+</span> <span class="fl">237.3</span>)</span>
+<span id="cb9-17"><a></a>      ),</span>
+<span id="cb9-18"><a></a></span>
+<span id="cb9-19"><a></a>    <span class="co"># Presión de vapor de saturación media, kPa</span></span>
+<span id="cb9-20"><a></a>    <span class="at">es =</span></span>
+<span id="cb9-21"><a></a>      (es_Tmax <span class="sc">+</span> es_Tmin) <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb9-22"><a></a></span>
+<span id="cb9-23"><a></a>    <span class="co"># Presión real de vapor, kPa</span></span>
+<span id="cb9-24"><a></a>    <span class="co"># Aproximación basada en la humedad relativa media diaria.</span></span>
+<span id="cb9-25"><a></a>    <span class="at">ea =</span></span>
+<span id="cb9-26"><a></a>      es <span class="sc">*</span> HR <span class="sc">/</span> <span class="dv">100</span>,</span>
+<span id="cb9-27"><a></a></span>
+<span id="cb9-28"><a></a>    <span class="co"># Déficit de presión de vapor, kPa</span></span>
+<span id="cb9-29"><a></a>    <span class="at">DPV =</span></span>
+<span id="cb9-30"><a></a>      <span class="fu">pmax</span>(</span>
+<span id="cb9-31"><a></a>        es <span class="sc">-</span> ea,</span>
+<span id="cb9-32"><a></a>        <span class="dv">0</span></span>
+<span id="cb9-33"><a></a>      )</span>
+<span id="cb9-34"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="calculamos-la-pendiente-de-la-curva-y-constante-psicrométrica" class="slide level2">
+<h2>Calculamos la pendiente de la curva y constante psicrométrica</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>datos_eto <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb10-3"><a></a>    <span class="co"># Presión de vapor de saturación a temperatura media</span></span>
+<span id="cb10-4"><a></a>    <span class="at">es_Tmedia =</span></span>
+<span id="cb10-5"><a></a>      <span class="fl">0.6108</span> <span class="sc">*</span></span>
+<span id="cb10-6"><a></a>      <span class="fu">exp</span>(</span>
+<span id="cb10-7"><a></a>        (<span class="fl">17.27</span> <span class="sc">*</span> T_media) <span class="sc">/</span></span>
+<span id="cb10-8"><a></a>          (T_media <span class="sc">+</span> <span class="fl">237.3</span>)</span>
+<span id="cb10-9"><a></a>      ),</span>
+<span id="cb10-10"><a></a></span>
+<span id="cb10-11"><a></a>    <span class="co"># Pendiente de la curva de presión de vapor, kPa/°C</span></span>
+<span id="cb10-12"><a></a>    <span class="at">Delta =</span></span>
+<span id="cb10-13"><a></a>      <span class="dv">4098</span> <span class="sc">*</span> es_Tmedia <span class="sc">/</span></span>
+<span id="cb10-14"><a></a>      ((T_media <span class="sc">+</span> <span class="fl">237.3</span>)<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb10-15"><a></a></span>
+<span id="cb10-16"><a></a>    <span class="co"># Presión atmosférica estimada según altitud, kPa</span></span>
+<span id="cb10-17"><a></a>    <span class="at">Presion_atmosferica =</span></span>
+<span id="cb10-18"><a></a>      <span class="fl">101.3</span> <span class="sc">*</span></span>
+<span id="cb10-19"><a></a>      (</span>
+<span id="cb10-20"><a></a>        (<span class="dv">293</span> <span class="sc">-</span> <span class="fl">0.0065</span> <span class="sc">*</span> altitud_m) <span class="sc">/</span></span>
+<span id="cb10-21"><a></a>          <span class="dv">293</span></span>
+<span id="cb10-22"><a></a>      )<span class="sc">^</span><span class="fl">5.26</span>,</span>
+<span id="cb10-23"><a></a></span>
+<span id="cb10-24"><a></a>    <span class="co"># Constante psicrométrica, kPa/°C</span></span>
+<span id="cb10-25"><a></a>    <span class="at">gamma =</span></span>
+<span id="cb10-26"><a></a>      <span class="fl">0.000665</span> <span class="sc">*</span></span>
+<span id="cb10-27"><a></a>      Presion_atmosferica</span>
+<span id="cb10-28"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="calculamos-la-radiación-extraterrestre" class="slide level2">
+<h2>Calculamos la radiación extraterrestre</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a>datos_eto <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb11-3"><a></a>    <span class="co"># Constante solar, MJ m-2 min-1</span></span>
+<span id="cb11-4"><a></a>    <span class="at">Gsc =</span> <span class="fl">0.0820</span>,</span>
+<span id="cb11-5"><a></a></span>
+<span id="cb11-6"><a></a>    <span class="co"># Distancia relativa Tierra-Sol</span></span>
+<span id="cb11-7"><a></a>    <span class="at">dr =</span></span>
+<span id="cb11-8"><a></a>      <span class="dv">1</span> <span class="sc">+</span></span>
+<span id="cb11-9"><a></a>      <span class="fl">0.033</span> <span class="sc">*</span></span>
+<span id="cb11-10"><a></a>      <span class="fu">cos</span>(</span>
+<span id="cb11-11"><a></a>        <span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span></span>
+<span id="cb11-12"><a></a>          dia_juliano <span class="sc">/</span> <span class="dv">365</span></span>
+<span id="cb11-13"><a></a>      ),</span>
+<span id="cb11-14"><a></a></span>
+<span id="cb11-15"><a></a>    <span class="co"># Declinación solar</span></span>
+<span id="cb11-16"><a></a>    <span class="at">declinacion_solar =</span></span>
+<span id="cb11-17"><a></a>      <span class="fl">0.409</span> <span class="sc">*</span></span>
+<span id="cb11-18"><a></a>      <span class="fu">sin</span>(</span>
+<span id="cb11-19"><a></a>        <span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span></span>
+<span id="cb11-20"><a></a>          dia_juliano <span class="sc">/</span> <span class="dv">365</span> <span class="sc">-</span></span>
+<span id="cb11-21"><a></a>          <span class="fl">1.39</span></span>
+<span id="cb11-22"><a></a>      ),</span>
+<span id="cb11-23"><a></a></span>
+<span id="cb11-24"><a></a>    <span class="co"># Argumento del ángulo horario</span></span>
+<span id="cb11-25"><a></a>    <span class="at">argumento_ws =</span></span>
+<span id="cb11-26"><a></a>      <span class="sc">-</span><span class="fu">tan</span>(latitud_rad) <span class="sc">*</span></span>
+<span id="cb11-27"><a></a>      <span class="fu">tan</span>(declinacion_solar),</span>
+<span id="cb11-28"><a></a></span>
+<span id="cb11-29"><a></a>    <span class="co"># Evitar valores fuera del dominio de acos()</span></span>
+<span id="cb11-30"><a></a>    <span class="at">argumento_ws =</span></span>
+<span id="cb11-31"><a></a>      <span class="fu">pmin</span>(</span>
+<span id="cb11-32"><a></a>        <span class="fu">pmax</span>(argumento_ws, <span class="sc">-</span><span class="dv">1</span>),</span>
+<span id="cb11-33"><a></a>        <span class="dv">1</span></span>
+<span id="cb11-34"><a></a>      ),</span>
+<span id="cb11-35"><a></a></span>
+<span id="cb11-36"><a></a>    <span class="co"># Ángulo horario al atardecer</span></span>
+<span id="cb11-37"><a></a>    <span class="at">ws =</span></span>
+<span id="cb11-38"><a></a>      <span class="fu">acos</span>(argumento_ws),</span>
+<span id="cb11-39"><a></a></span>
+<span id="cb11-40"><a></a>    <span class="co"># Radiación extraterrestre, MJ/m²/día</span></span>
+<span id="cb11-41"><a></a>    <span class="at">Ra =</span></span>
+<span id="cb11-42"><a></a>      (<span class="dv">24</span> <span class="sc">*</span> <span class="dv">60</span> <span class="sc">/</span> pi) <span class="sc">*</span></span>
+<span id="cb11-43"><a></a>      Gsc <span class="sc">*</span></span>
+<span id="cb11-44"><a></a>      dr <span class="sc">*</span></span>
+<span id="cb11-45"><a></a>      (</span>
+<span id="cb11-46"><a></a>        ws <span class="sc">*</span></span>
+<span id="cb11-47"><a></a>          <span class="fu">sin</span>(latitud_rad) <span class="sc">*</span></span>
+<span id="cb11-48"><a></a>          <span class="fu">sin</span>(declinacion_solar) <span class="sc">+</span></span>
+<span id="cb11-49"><a></a>          <span class="fu">cos</span>(latitud_rad) <span class="sc">*</span></span>
+<span id="cb11-50"><a></a>          <span class="fu">cos</span>(declinacion_solar) <span class="sc">*</span></span>
+<span id="cb11-51"><a></a>          <span class="fu">sin</span>(ws)</span>
+<span id="cb11-52"><a></a>      )</span>
+<span id="cb11-53"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="calculamos-la-radiación-de-cielo-despejado-y-radiación-neta" class="slide level2">
+<h2>Calculamos la radiación de cielo despejado y radiación neta</h2>
+<p>En esta práctica no se descarga nuevamente Rso. Se calcula a partir de Ra y de la altitud mediante la expresión FAO-56.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>datos_eto <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb12-3"><a></a>    <span class="co"># Radiación solar global observada, MJ/m²/día</span></span>
+<span id="cb12-4"><a></a>    <span class="at">Rs =</span> Radiacion,</span>
+<span id="cb12-5"><a></a></span>
+<span id="cb12-6"><a></a>    <span class="co"># Radiación de cielo despejado, MJ/m²/día</span></span>
+<span id="cb12-7"><a></a>    <span class="at">Rso =</span></span>
+<span id="cb12-8"><a></a>      (<span class="fl">0.75</span> <span class="sc">+</span> <span class="fl">2e-5</span> <span class="sc">*</span> altitud_m) <span class="sc">*</span></span>
+<span id="cb12-9"><a></a>      Ra,</span>
+<span id="cb12-10"><a></a></span>
+<span id="cb12-11"><a></a>    <span class="co"># Albedo del cultivo de referencia</span></span>
+<span id="cb12-12"><a></a>    <span class="at">albedo =</span> <span class="fl">0.23</span>,</span>
+<span id="cb12-13"><a></a></span>
+<span id="cb12-14"><a></a>    <span class="co"># Radiación neta de onda corta, MJ/m²/día</span></span>
+<span id="cb12-15"><a></a>    <span class="at">Rns =</span></span>
+<span id="cb12-16"><a></a>      (<span class="dv">1</span> <span class="sc">-</span> albedo) <span class="sc">*</span></span>
+<span id="cb12-17"><a></a>      Rs,</span>
+<span id="cb12-18"><a></a></span>
+<span id="cb12-19"><a></a>    <span class="co"># Temperaturas en Kelvin</span></span>
+<span id="cb12-20"><a></a>    <span class="at">Tmax_K =</span></span>
+<span id="cb12-21"><a></a>      T_max <span class="sc">+</span> <span class="fl">273.16</span>,</span>
+<span id="cb12-22"><a></a></span>
+<span id="cb12-23"><a></a>    <span class="at">Tmin_K =</span></span>
+<span id="cb12-24"><a></a>      T_min <span class="sc">+</span> <span class="fl">273.16</span>,</span>
+<span id="cb12-25"><a></a></span>
+<span id="cb12-26"><a></a>    <span class="co"># Relación entre radiación observada y radiación de cielo despejado</span></span>
+<span id="cb12-27"><a></a>    <span class="at">Rs_Rso =</span></span>
+<span id="cb12-28"><a></a>      <span class="fu">if_else</span>(</span>
+<span id="cb12-29"><a></a>        Rso <span class="sc">&gt;</span> <span class="dv">0</span>,</span>
+<span id="cb12-30"><a></a>        Rs <span class="sc">/</span> Rso,</span>
+<span id="cb12-31"><a></a>        <span class="cn">NA_real_</span></span>
+<span id="cb12-32"><a></a>      ),</span>
+<span id="cb12-33"><a></a></span>
+<span id="cb12-34"><a></a>    <span class="co"># Límite recomendado para evitar valores poco plausibles</span></span>
+<span id="cb12-35"><a></a>    <span class="at">Rs_Rso =</span></span>
+<span id="cb12-36"><a></a>      <span class="fu">pmin</span>(</span>
+<span id="cb12-37"><a></a>        <span class="fu">pmax</span>(Rs_Rso, <span class="fl">0.30</span>),</span>
+<span id="cb12-38"><a></a>        <span class="dv">1</span></span>
+<span id="cb12-39"><a></a>      ),</span>
+<span id="cb12-40"><a></a></span>
+<span id="cb12-41"><a></a>    <span class="co"># Constante de Stefan-Boltzmann</span></span>
+<span id="cb12-42"><a></a>    <span class="at">sigma =</span></span>
+<span id="cb12-43"><a></a>      <span class="fl">4.903e-9</span>,</span>
+<span id="cb12-44"><a></a></span>
+<span id="cb12-45"><a></a>    <span class="co"># Radiación neta de onda larga, MJ/m²/día</span></span>
+<span id="cb12-46"><a></a>    <span class="at">Rnl =</span></span>
+<span id="cb12-47"><a></a>      sigma <span class="sc">*</span></span>
+<span id="cb12-48"><a></a>      (</span>
+<span id="cb12-49"><a></a>        (Tmax_K<span class="sc">^</span><span class="dv">4</span> <span class="sc">+</span> Tmin_K<span class="sc">^</span><span class="dv">4</span>) <span class="sc">/</span></span>
+<span id="cb12-50"><a></a>          <span class="dv">2</span></span>
+<span id="cb12-51"><a></a>      ) <span class="sc">*</span></span>
+<span id="cb12-52"><a></a>      (</span>
+<span id="cb12-53"><a></a>        <span class="fl">0.34</span> <span class="sc">-</span></span>
+<span id="cb12-54"><a></a>          <span class="fl">0.14</span> <span class="sc">*</span></span>
+<span id="cb12-55"><a></a>          <span class="fu">sqrt</span>(<span class="fu">pmax</span>(ea, <span class="dv">0</span>))</span>
+<span id="cb12-56"><a></a>      ) <span class="sc">*</span></span>
+<span id="cb12-57"><a></a>      (</span>
+<span id="cb12-58"><a></a>        <span class="fl">1.35</span> <span class="sc">*</span></span>
+<span id="cb12-59"><a></a>          Rs_Rso <span class="sc">-</span></span>
+<span id="cb12-60"><a></a>          <span class="fl">0.35</span></span>
+<span id="cb12-61"><a></a>      ),</span>
+<span id="cb12-62"><a></a></span>
+<span id="cb12-63"><a></a>    <span class="co"># Radiación neta total, MJ/m²/día</span></span>
+<span id="cb12-64"><a></a>    <span class="at">Rn =</span></span>
+<span id="cb12-65"><a></a>      Rns <span class="sc">-</span> Rnl,</span>
+<span id="cb12-66"><a></a></span>
+<span id="cb12-67"><a></a>    <span class="co"># Para datos diarios se aproxima G = 0</span></span>
+<span id="cb12-68"><a></a>    <span class="at">G =</span> <span class="dv">0</span></span>
+<span id="cb12-69"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="calculamos-la-eto-mediante-fao-penman-monteith" class="slide level2">
+<h2>Calculamos la ETo mediante FAO Penman-Monteith</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a>datos_eto <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb13-3"><a></a>    <span class="co"># Denominador común de la ecuación</span></span>
+<span id="cb13-4"><a></a>    <span class="at">denominador_PM =</span></span>
+<span id="cb13-5"><a></a>      Delta <span class="sc">+</span></span>
+<span id="cb13-6"><a></a>      gamma <span class="sc">*</span></span>
+<span id="cb13-7"><a></a>      (</span>
+<span id="cb13-8"><a></a>        <span class="dv">1</span> <span class="sc">+</span></span>
+<span id="cb13-9"><a></a>          <span class="fl">0.34</span> <span class="sc">*</span></span>
+<span id="cb13-10"><a></a>          Viento</span>
+<span id="cb13-11"><a></a>      ),</span>
+<span id="cb13-12"><a></a></span>
+<span id="cb13-13"><a></a>    <span class="co"># Componente radiativo, mm/día</span></span>
+<span id="cb13-14"><a></a>    <span class="at">ETo_radiativa =</span></span>
+<span id="cb13-15"><a></a>      (</span>
+<span id="cb13-16"><a></a>        <span class="fl">0.408</span> <span class="sc">*</span></span>
+<span id="cb13-17"><a></a>          Delta <span class="sc">*</span></span>
+<span id="cb13-18"><a></a>          (Rn <span class="sc">-</span> G)</span>
+<span id="cb13-19"><a></a>      ) <span class="sc">/</span></span>
+<span id="cb13-20"><a></a>      denominador_PM,</span>
+<span id="cb13-21"><a></a></span>
+<span id="cb13-22"><a></a>    <span class="co"># Componente aerodinámico, mm/día</span></span>
+<span id="cb13-23"><a></a>    <span class="at">ETo_aerodinamica =</span></span>
+<span id="cb13-24"><a></a>      (</span>
+<span id="cb13-25"><a></a>        gamma <span class="sc">*</span></span>
+<span id="cb13-26"><a></a>          (<span class="dv">900</span> <span class="sc">/</span> (T_media <span class="sc">+</span> <span class="dv">273</span>)) <span class="sc">*</span></span>
+<span id="cb13-27"><a></a>          Viento <span class="sc">*</span></span>
+<span id="cb13-28"><a></a>          DPV</span>
+<span id="cb13-29"><a></a>      ) <span class="sc">/</span></span>
+<span id="cb13-30"><a></a>      denominador_PM,</span>
+<span id="cb13-31"><a></a></span>
+<span id="cb13-32"><a></a>    <span class="co"># ETo total, mm/día</span></span>
+<span id="cb13-33"><a></a>    <span class="at">ETo_PM =</span></span>
+<span id="cb13-34"><a></a>      ETo_radiativa <span class="sc">+</span></span>
+<span id="cb13-35"><a></a>      ETo_aerodinamica,</span>
+<span id="cb13-36"><a></a></span>
+<span id="cb13-37"><a></a>    <span class="co"># Evitamos valores negativos</span></span>
+<span id="cb13-38"><a></a>    <span class="at">ETo_PM =</span></span>
+<span id="cb13-39"><a></a>      <span class="fu">pmax</span>(ETo_PM, <span class="dv">0</span>)</span>
+<span id="cb13-40"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="calculamos-eto-mediante-hargreaves-samani" class="slide level2">
+<h2>Calculamos ETo mediante Hargreaves-Samani</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a>datos_eto <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb14-3"><a></a>    <span class="co"># ETo Hargreaves-Samani, mm/día</span></span>
+<span id="cb14-4"><a></a>    <span class="at">ETo_HS =</span></span>
+<span id="cb14-5"><a></a>      <span class="fl">0.0023</span> <span class="sc">*</span></span>
+<span id="cb14-6"><a></a>      (T_media <span class="sc">+</span> <span class="fl">17.8</span>) <span class="sc">*</span></span>
+<span id="cb14-7"><a></a>      <span class="fu">sqrt</span>(</span>
+<span id="cb14-8"><a></a>        <span class="fu">pmax</span>(</span>
+<span id="cb14-9"><a></a>          T_max <span class="sc">-</span> T_min,</span>
+<span id="cb14-10"><a></a>          <span class="dv">0</span></span>
+<span id="cb14-11"><a></a>        )</span>
+<span id="cb14-12"><a></a>      ) <span class="sc">*</span></span>
+<span id="cb14-13"><a></a>      Ra,</span>
+<span id="cb14-14"><a></a></span>
+<span id="cb14-15"><a></a>    <span class="at">ETo_HS =</span></span>
+<span id="cb14-16"><a></a>      <span class="fu">pmax</span>(ETo_HS, <span class="dv">0</span>)</span>
+<span id="cb14-17"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="calculamos-etc" class="slide level2">
+<h2>Calculamos ETc</h2>
+<p>Se utiliza una curva Kc didáctica para un cultivo hipotético de 120 días.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a>fecha_inicio_ciclo <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2024-09-01"</span>)</span>
+<span id="cb15-2"><a></a></span>
+<span id="cb15-3"><a></a>Kc_inicial <span class="ot">&lt;-</span> <span class="fl">0.45</span></span>
+<span id="cb15-4"><a></a>Kc_medio   <span class="ot">&lt;-</span> <span class="fl">1.15</span></span>
+<span id="cb15-5"><a></a>Kc_final   <span class="ot">&lt;-</span> <span class="fl">0.75</span></span>
+<span id="cb15-6"><a></a></span>
+<span id="cb15-7"><a></a></span>
+<span id="cb15-8"><a></a>calcular_Kc <span class="ot">&lt;-</span> <span class="cf">function</span>(fecha) {</span>
+<span id="cb15-9"><a></a></span>
+<span id="cb15-10"><a></a>  dia_ciclo <span class="ot">&lt;-</span></span>
+<span id="cb15-11"><a></a>    <span class="fu">as.integer</span>(</span>
+<span id="cb15-12"><a></a>      fecha <span class="sc">-</span></span>
+<span id="cb15-13"><a></a>        fecha_inicio_ciclo</span>
+<span id="cb15-14"><a></a>    ) <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb15-15"><a></a></span>
+<span id="cb15-16"><a></a>  <span class="fu">case_when</span>(</span>
+<span id="cb15-17"><a></a>    dia_ciclo <span class="sc">&lt;</span> <span class="dv">1</span> <span class="sc">|</span></span>
+<span id="cb15-18"><a></a>      dia_ciclo <span class="sc">&gt;</span> <span class="dv">120</span> <span class="sc">~</span></span>
+<span id="cb15-19"><a></a>      <span class="cn">NA_real_</span>,</span>
+<span id="cb15-20"><a></a></span>
+<span id="cb15-21"><a></a>    <span class="co"># Etapa inicial: 20 días</span></span>
+<span id="cb15-22"><a></a>    dia_ciclo <span class="sc">&lt;=</span> <span class="dv">20</span> <span class="sc">~</span></span>
+<span id="cb15-23"><a></a>      Kc_inicial,</span>
+<span id="cb15-24"><a></a></span>
+<span id="cb15-25"><a></a>    <span class="co"># Etapa de desarrollo: 30 días</span></span>
+<span id="cb15-26"><a></a>    dia_ciclo <span class="sc">&lt;=</span> <span class="dv">50</span> <span class="sc">~</span></span>
+<span id="cb15-27"><a></a>      Kc_inicial <span class="sc">+</span></span>
+<span id="cb15-28"><a></a>      (</span>
+<span id="cb15-29"><a></a>        dia_ciclo <span class="sc">-</span> <span class="dv">20</span></span>
+<span id="cb15-30"><a></a>      ) <span class="sc">*</span></span>
+<span id="cb15-31"><a></a>      (</span>
+<span id="cb15-32"><a></a>        Kc_medio <span class="sc">-</span></span>
+<span id="cb15-33"><a></a>          Kc_inicial</span>
+<span id="cb15-34"><a></a>      ) <span class="sc">/</span> <span class="dv">30</span>,</span>
+<span id="cb15-35"><a></a></span>
+<span id="cb15-36"><a></a>    <span class="co"># Mitad del ciclo: 40 días</span></span>
+<span id="cb15-37"><a></a>    dia_ciclo <span class="sc">&lt;=</span> <span class="dv">90</span> <span class="sc">~</span></span>
+<span id="cb15-38"><a></a>      Kc_medio,</span>
+<span id="cb15-39"><a></a></span>
+<span id="cb15-40"><a></a>    <span class="co"># Etapa final: 30 días</span></span>
+<span id="cb15-41"><a></a>    dia_ciclo <span class="sc">&lt;=</span> <span class="dv">120</span> <span class="sc">~</span></span>
+<span id="cb15-42"><a></a>      Kc_medio <span class="sc">-</span></span>
+<span id="cb15-43"><a></a>      (</span>
+<span id="cb15-44"><a></a>        dia_ciclo <span class="sc">-</span> <span class="dv">90</span></span>
+<span id="cb15-45"><a></a>      ) <span class="sc">*</span></span>
+<span id="cb15-46"><a></a>      (</span>
+<span id="cb15-47"><a></a>        Kc_medio <span class="sc">-</span></span>
+<span id="cb15-48"><a></a>          Kc_final</span>
+<span id="cb15-49"><a></a>      ) <span class="sc">/</span> <span class="dv">30</span></span>
+<span id="cb15-50"><a></a>  )</span>
+<span id="cb15-51"><a></a>}</span>
+<span id="cb15-52"><a></a></span>
+<span id="cb15-53"><a></a></span>
+<span id="cb15-54"><a></a>datos_eto <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb15-55"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb15-56"><a></a>    <span class="co"># Día transcurrido desde el inicio del cultivo</span></span>
+<span id="cb15-57"><a></a>    <span class="at">dia_ciclo =</span></span>
+<span id="cb15-58"><a></a>      <span class="fu">as.integer</span>(</span>
+<span id="cb15-59"><a></a>        fecha <span class="sc">-</span> fecha_inicio_ciclo</span>
+<span id="cb15-60"><a></a>      ) <span class="sc">+</span> <span class="dv">1</span>,</span>
+<span id="cb15-61"><a></a>    </span>
+<span id="cb15-62"><a></a>    <span class="co"># Coeficiente de cultivo</span></span>
+<span id="cb15-63"><a></a>    <span class="at">Kc =</span></span>
+<span id="cb15-64"><a></a>      <span class="fu">calcular_Kc</span>(fecha),</span>
+<span id="cb15-65"><a></a>    </span>
+<span id="cb15-66"><a></a>    <span class="co"># Evapotranspiración del cultivo</span></span>
+<span id="cb15-67"><a></a>    <span class="at">ETc =</span></span>
+<span id="cb15-68"><a></a>      Kc <span class="sc">*</span> ETo_PM</span>
+<span id="cb15-69"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="realizamos-un-resumen-general" class="slide level2">
+<h2>Realizamos un resumen general</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a></a>resumen_general <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a></a>  <span class="fu">group_by</span>(</span>
+<span id="cb16-3"><a></a>    Sitio,</span>
+<span id="cb16-4"><a></a>    Zona</span>
+<span id="cb16-5"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb16-6"><a></a>  <span class="fu">summarise</span>(</span>
+<span id="cb16-7"><a></a>    <span class="at">ETo_PM_media =</span></span>
+<span id="cb16-8"><a></a>      <span class="fu">mean</span>(ETo_PM, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-9"><a></a></span>
+<span id="cb16-10"><a></a>    <span class="at">ETo_PM_maxima =</span></span>
+<span id="cb16-11"><a></a>      <span class="fu">max</span>(ETo_PM, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-12"><a></a></span>
+<span id="cb16-13"><a></a>    <span class="at">ETo_HS_media =</span></span>
+<span id="cb16-14"><a></a>      <span class="fu">mean</span>(ETo_HS, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-15"><a></a></span>
+<span id="cb16-16"><a></a>    <span class="at">componente_radiativo =</span></span>
+<span id="cb16-17"><a></a>      <span class="fu">mean</span>(ETo_radiativa, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-18"><a></a></span>
+<span id="cb16-19"><a></a>    <span class="at">componente_aerodinamico =</span></span>
+<span id="cb16-20"><a></a>      <span class="fu">mean</span>(ETo_aerodinamica, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-21"><a></a></span>
+<span id="cb16-22"><a></a>    <span class="at">DPV_medio =</span></span>
+<span id="cb16-23"><a></a>      <span class="fu">mean</span>(DPV, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-24"><a></a></span>
+<span id="cb16-25"><a></a>    <span class="at">Rn_media =</span></span>
+<span id="cb16-26"><a></a>      <span class="fu">mean</span>(Rn, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-27"><a></a></span>
+<span id="cb16-28"><a></a>    <span class="at">precipitacion_total =</span></span>
+<span id="cb16-29"><a></a>      <span class="fu">sum</span>(Precipitacion, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-30"><a></a></span>
+<span id="cb16-31"><a></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb16-32"><a></a>  )</span>
+<span id="cb16-33"><a></a></span>
+<span id="cb16-34"><a></a><span class="fu">print</span>(resumen_general)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="realizamos-un-resumen-mensual" class="slide level2">
+<h2>Realizamos un resumen mensual</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a></a>resumen_mensual <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a></a>  <span class="fu">group_by</span>(</span>
+<span id="cb17-3"><a></a>    Sitio,</span>
+<span id="cb17-4"><a></a>    mes_num,</span>
+<span id="cb17-5"><a></a>    mes</span>
+<span id="cb17-6"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb17-7"><a></a>  <span class="fu">summarise</span>(</span>
+<span id="cb17-8"><a></a>    <span class="at">ETo_PM =</span></span>
+<span id="cb17-9"><a></a>      <span class="fu">mean</span>(ETo_PM, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb17-10"><a></a></span>
+<span id="cb17-11"><a></a>    <span class="at">ETo_HS =</span></span>
+<span id="cb17-12"><a></a>      <span class="fu">mean</span>(ETo_HS, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb17-13"><a></a></span>
+<span id="cb17-14"><a></a>    <span class="at">ETo_radiativa =</span></span>
+<span id="cb17-15"><a></a>      <span class="fu">mean</span>(ETo_radiativa, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb17-16"><a></a></span>
+<span id="cb17-17"><a></a>    <span class="at">ETo_aerodinamica =</span></span>
+<span id="cb17-18"><a></a>      <span class="fu">mean</span>(ETo_aerodinamica, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb17-19"><a></a></span>
+<span id="cb17-20"><a></a>    <span class="at">DPV =</span></span>
+<span id="cb17-21"><a></a>      <span class="fu">mean</span>(DPV, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb17-22"><a></a></span>
+<span id="cb17-23"><a></a>    <span class="at">Rn =</span></span>
+<span id="cb17-24"><a></a>      <span class="fu">mean</span>(Rn, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb17-25"><a></a></span>
+<span id="cb17-26"><a></a>    <span class="at">Precipitacion =</span></span>
+<span id="cb17-27"><a></a>      <span class="fu">sum</span>(Precipitacion, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb17-28"><a></a></span>
+<span id="cb17-29"><a></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb17-30"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb17-31"><a></a>  <span class="fu">arrange</span>(</span>
+<span id="cb17-32"><a></a>    Sitio,</span>
+<span id="cb17-33"><a></a>    mes_num</span>
+<span id="cb17-34"><a></a>  )</span>
+<span id="cb17-35"><a></a></span>
+<span id="cb17-36"><a></a><span class="fu">print</span>(resumen_mensual)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="comparamos-los-métodos" class="slide level2">
+<h2>Comparamos los métodos</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a></a>metricas_metodos <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a></a>  <span class="fu">group_by</span>(Sitio) <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a></a>  <span class="fu">summarise</span>(</span>
+<span id="cb18-4"><a></a>    <span class="at">sesgo_HS_menos_PM =</span></span>
+<span id="cb18-5"><a></a>      <span class="fu">mean</span>(</span>
+<span id="cb18-6"><a></a>        ETo_HS <span class="sc">-</span></span>
+<span id="cb18-7"><a></a>          ETo_PM,</span>
+<span id="cb18-8"><a></a>        <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb18-9"><a></a>      ),</span>
+<span id="cb18-10"><a></a></span>
+<span id="cb18-11"><a></a>    <span class="at">MAE =</span></span>
+<span id="cb18-12"><a></a>      <span class="fu">mean</span>(</span>
+<span id="cb18-13"><a></a>        <span class="fu">abs</span>(</span>
+<span id="cb18-14"><a></a>          ETo_HS <span class="sc">-</span></span>
+<span id="cb18-15"><a></a>            ETo_PM</span>
+<span id="cb18-16"><a></a>        ),</span>
+<span id="cb18-17"><a></a>        <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb18-18"><a></a>      ),</span>
+<span id="cb18-19"><a></a></span>
+<span id="cb18-20"><a></a>    <span class="at">RMSE =</span></span>
+<span id="cb18-21"><a></a>      <span class="fu">sqrt</span>(</span>
+<span id="cb18-22"><a></a>        <span class="fu">mean</span>(</span>
+<span id="cb18-23"><a></a>          (</span>
+<span id="cb18-24"><a></a>            ETo_HS <span class="sc">-</span></span>
+<span id="cb18-25"><a></a>              ETo_PM</span>
+<span id="cb18-26"><a></a>          )<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb18-27"><a></a>          <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb18-28"><a></a>        )</span>
+<span id="cb18-29"><a></a>      ),</span>
+<span id="cb18-30"><a></a></span>
+<span id="cb18-31"><a></a>    <span class="at">R2 =</span></span>
+<span id="cb18-32"><a></a>      <span class="fu">cor</span>(</span>
+<span id="cb18-33"><a></a>        ETo_PM,</span>
+<span id="cb18-34"><a></a>        ETo_HS,</span>
+<span id="cb18-35"><a></a>        <span class="at">use =</span> <span class="st">"complete.obs"</span></span>
+<span id="cb18-36"><a></a>      )<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb18-37"><a></a></span>
+<span id="cb18-38"><a></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb18-39"><a></a>  )</span>
+<span id="cb18-40"><a></a></span>
+<span id="cb18-41"><a></a><span class="fu">print</span>(metricas_metodos)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="resumen-del-ciclo-de-cultivo" class="slide level2">
+<h2>Resumen del ciclo de cultivo</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a></a>resumen_ciclo <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a></a>  <span class="fu">filter</span>(</span>
+<span id="cb19-3"><a></a>    <span class="sc">!</span><span class="fu">is.na</span>(ETc)</span>
+<span id="cb19-4"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb19-5"><a></a>  <span class="fu">group_by</span>(Sitio) <span class="sc">|&gt;</span></span>
+<span id="cb19-6"><a></a>  <span class="fu">summarise</span>(</span>
+<span id="cb19-7"><a></a>    <span class="at">inicio_ciclo =</span></span>
+<span id="cb19-8"><a></a>      <span class="fu">min</span>(fecha),</span>
+<span id="cb19-9"><a></a></span>
+<span id="cb19-10"><a></a>    <span class="at">final_ciclo =</span></span>
+<span id="cb19-11"><a></a>      <span class="fu">max</span>(fecha),</span>
+<span id="cb19-12"><a></a></span>
+<span id="cb19-13"><a></a>    <span class="at">ETo_acumulada =</span></span>
+<span id="cb19-14"><a></a>      <span class="fu">sum</span>(ETo_PM, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb19-15"><a></a></span>
+<span id="cb19-16"><a></a>    <span class="at">ETc_acumulada =</span></span>
+<span id="cb19-17"><a></a>      <span class="fu">sum</span>(ETc, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb19-18"><a></a></span>
+<span id="cb19-19"><a></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb19-20"><a></a>  )</span>
+<span id="cb19-21"><a></a></span>
+<span id="cb19-22"><a></a><span class="fu">print</span>(resumen_ciclo)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="procedemos-a-realiza-el-apartado-gráfico" class="slide level2">
+<h2>Procedemos a realiza el apartado gráfico</h2>
+<p><strong>ETo diaria</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a></a>grafico_eto_diaria <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(</span>
+<span id="cb20-2"><a></a>  datos_eto,</span>
+<span id="cb20-3"><a></a>  <span class="fu">aes</span>(</span>
+<span id="cb20-4"><a></a>    <span class="at">x =</span> fecha,</span>
+<span id="cb20-5"><a></a>    <span class="at">y =</span> ETo_PM,</span>
+<span id="cb20-6"><a></a>    <span class="at">color =</span> Sitio</span>
+<span id="cb20-7"><a></a>  )</span>
+<span id="cb20-8"><a></a>) <span class="sc">+</span></span>
+<span id="cb20-9"><a></a>  <span class="fu">geom_line</span>(</span>
+<span id="cb20-10"><a></a>    <span class="at">linewidth =</span> <span class="fl">0.8</span></span>
+<span id="cb20-11"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb20-12"><a></a>  <span class="fu">labs</span>(</span>
+<span id="cb20-13"><a></a>    <span class="at">title =</span> <span class="st">"Evapotranspiración de referencia diaria"</span>,</span>
+<span id="cb20-14"><a></a>    <span class="at">subtitle =</span> <span class="st">"Método FAO Penman-Monteith"</span>,</span>
+<span id="cb20-15"><a></a>    <span class="at">x =</span> <span class="st">"Fecha"</span>,</span>
+<span id="cb20-16"><a></a>    <span class="at">y =</span> <span class="st">"ETo (mm/día)"</span>,</span>
+<span id="cb20-17"><a></a>    <span class="at">color =</span> <span class="st">"Sitio"</span></span>
+<span id="cb20-18"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb20-19"><a></a>  <span class="fu">theme_bw</span>(</span>
+<span id="cb20-20"><a></a>    <span class="at">base_size =</span> <span class="dv">13</span></span>
+<span id="cb20-21"><a></a>  )</span>
+<span id="cb20-22"><a></a></span>
+<span id="cb20-23"><a></a><span class="fu">print</span>(grafico_eto_diaria)</span>
+<span id="cb20-24"><a></a></span>
+<span id="cb20-25"><a></a><span class="fu">ggsave</span>(</span>
+<span id="cb20-26"><a></a>  <span class="st">"graficos/01_eto_diaria.png"</span>,</span>
+<span id="cb20-27"><a></a>  grafico_eto_diaria,</span>
+<span id="cb20-28"><a></a>  <span class="at">width =</span> <span class="dv">11</span>,</span>
+<span id="cb20-29"><a></a>  <span class="at">height =</span> <span class="dv">6</span>,</span>
+<span id="cb20-30"><a></a>  <span class="at">dpi =</span> <span class="dv">300</span></span>
+<span id="cb20-31"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="section-1" class="slide level2 center">
+<h2></h2>
+<p><strong>ETo mensual</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a></a>grafico_eto_mensual <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(</span>
+<span id="cb21-2"><a></a>  resumen_mensual,</span>
+<span id="cb21-3"><a></a>  <span class="fu">aes</span>(</span>
+<span id="cb21-4"><a></a>    <span class="at">x =</span> mes,</span>
+<span id="cb21-5"><a></a>    <span class="at">y =</span> ETo_PM,</span>
+<span id="cb21-6"><a></a>    <span class="at">fill =</span> Sitio</span>
+<span id="cb21-7"><a></a>  )</span>
+<span id="cb21-8"><a></a>) <span class="sc">+</span></span>
+<span id="cb21-9"><a></a>  <span class="fu">geom_col</span>(</span>
+<span id="cb21-10"><a></a>    <span class="at">position =</span> <span class="st">"dodge"</span></span>
+<span id="cb21-11"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb21-12"><a></a>  <span class="fu">labs</span>(</span>
+<span id="cb21-13"><a></a>    <span class="at">title =</span> <span class="st">"ETo promedio mensual"</span>,</span>
+<span id="cb21-14"><a></a>    <span class="at">x =</span> <span class="st">"Mes"</span>,</span>
+<span id="cb21-15"><a></a>    <span class="at">y =</span> <span class="st">"ETo promedio (mm/día)"</span>,</span>
+<span id="cb21-16"><a></a>    <span class="at">fill =</span> <span class="st">"Sitio"</span></span>
+<span id="cb21-17"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb21-18"><a></a>  <span class="fu">theme_minimal</span>(</span>
+<span id="cb21-19"><a></a>    <span class="at">base_size =</span> <span class="dv">13</span></span>
+<span id="cb21-20"><a></a>  )</span>
+<span id="cb21-21"><a></a></span>
+<span id="cb21-22"><a></a><span class="fu">print</span>(grafico_eto_mensual)</span>
+<span id="cb21-23"><a></a></span>
+<span id="cb21-24"><a></a><span class="fu">ggsave</span>(</span>
+<span id="cb21-25"><a></a>  <span class="st">"graficos/02_eto_mensual.png"</span>,</span>
+<span id="cb21-26"><a></a>  grafico_eto_mensual,</span>
+<span id="cb21-27"><a></a>  <span class="at">width =</span> <span class="dv">10</span>,</span>
+<span id="cb21-28"><a></a>  <span class="at">height =</span> <span class="dv">6</span>,</span>
+<span id="cb21-29"><a></a>  <span class="at">dpi =</span> <span class="dv">300</span></span>
+<span id="cb21-30"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="section-2" class="slide level2 center">
+<h2></h2>
+<p><strong>Componentes de Penman-Monteith</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a></a>componentes_mensuales <span class="ot">&lt;-</span> resumen_mensual <span class="sc">|&gt;</span></span>
+<span id="cb22-2"><a></a>  <span class="fu">select</span>(</span>
+<span id="cb22-3"><a></a>    Sitio,</span>
+<span id="cb22-4"><a></a>    mes,</span>
+<span id="cb22-5"><a></a>    ETo_radiativa,</span>
+<span id="cb22-6"><a></a>    ETo_aerodinamica</span>
+<span id="cb22-7"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb22-8"><a></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb22-9"><a></a>    <span class="at">cols =</span> <span class="fu">c</span>(</span>
+<span id="cb22-10"><a></a>      ETo_radiativa,</span>
+<span id="cb22-11"><a></a>      ETo_aerodinamica</span>
+<span id="cb22-12"><a></a>    ),</span>
+<span id="cb22-13"><a></a>    <span class="at">names_to =</span> <span class="st">"Componente"</span>,</span>
+<span id="cb22-14"><a></a>    <span class="at">values_to =</span> <span class="st">"ETo"</span></span>
+<span id="cb22-15"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb22-16"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb22-17"><a></a>    <span class="at">Componente =</span></span>
+<span id="cb22-18"><a></a>      <span class="fu">recode</span>(</span>
+<span id="cb22-19"><a></a>        Componente,</span>
+<span id="cb22-20"><a></a>        <span class="at">ETo_radiativa =</span></span>
+<span id="cb22-21"><a></a>          <span class="st">"Componente radiativo"</span>,</span>
+<span id="cb22-22"><a></a>        <span class="at">ETo_aerodinamica =</span></span>
+<span id="cb22-23"><a></a>          <span class="st">"Componente aerodinámico"</span></span>
+<span id="cb22-24"><a></a>      )</span>
+<span id="cb22-25"><a></a>  )</span>
+<span id="cb22-26"><a></a></span>
+<span id="cb22-27"><a></a></span>
+<span id="cb22-28"><a></a>grafico_componentes <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(</span>
+<span id="cb22-29"><a></a>  componentes_mensuales,</span>
+<span id="cb22-30"><a></a>  <span class="fu">aes</span>(</span>
+<span id="cb22-31"><a></a>    <span class="at">x =</span> mes,</span>
+<span id="cb22-32"><a></a>    <span class="at">y =</span> ETo,</span>
+<span id="cb22-33"><a></a>    <span class="at">fill =</span> Componente</span>
+<span id="cb22-34"><a></a>  )</span>
+<span id="cb22-35"><a></a>) <span class="sc">+</span></span>
+<span id="cb22-36"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb22-37"><a></a>  <span class="fu">facet_wrap</span>(</span>
+<span id="cb22-38"><a></a>    <span class="sc">~</span> Sitio,</span>
+<span id="cb22-39"><a></a>    <span class="at">ncol =</span> <span class="dv">1</span></span>
+<span id="cb22-40"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb22-41"><a></a>  <span class="fu">labs</span>(</span>
+<span id="cb22-42"><a></a>    <span class="at">title =</span> <span class="st">"Partición de la ETo FAO Penman-Monteith"</span>,</span>
+<span id="cb22-43"><a></a>    <span class="at">x =</span> <span class="st">"Mes"</span>,</span>
+<span id="cb22-44"><a></a>    <span class="at">y =</span> <span class="st">"ETo promedio (mm/día)"</span>,</span>
+<span id="cb22-45"><a></a>    <span class="at">fill =</span> <span class="st">"Componente"</span></span>
+<span id="cb22-46"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb22-47"><a></a>  <span class="fu">theme_minimal</span>(</span>
+<span id="cb22-48"><a></a>    <span class="at">base_size =</span> <span class="dv">13</span></span>
+<span id="cb22-49"><a></a>  )</span>
+<span id="cb22-50"><a></a></span>
+<span id="cb22-51"><a></a><span class="fu">print</span>(grafico_componentes)</span>
+<span id="cb22-52"><a></a></span>
+<span id="cb22-53"><a></a><span class="fu">ggsave</span>(</span>
+<span id="cb22-54"><a></a>  <span class="st">"graficos/03_componentes_eto.png"</span>,</span>
+<span id="cb22-55"><a></a>  grafico_componentes,</span>
+<span id="cb22-56"><a></a>  <span class="at">width =</span> <span class="dv">10</span>,</span>
+<span id="cb22-57"><a></a>  <span class="at">height =</span> <span class="dv">8</span>,</span>
+<span id="cb22-58"><a></a>  <span class="at">dpi =</span> <span class="dv">300</span></span>
+<span id="cb22-59"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="section-3" class="slide level2 center">
+<h2></h2>
+<p><strong>Comparación Penman-Monteith y Hargreaves-Samani </strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a></a>metodos_mensuales <span class="ot">&lt;-</span> resumen_mensual <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a></a>  <span class="fu">select</span>(</span>
+<span id="cb23-3"><a></a>    Sitio,</span>
+<span id="cb23-4"><a></a>    mes,</span>
+<span id="cb23-5"><a></a>    ETo_PM,</span>
+<span id="cb23-6"><a></a>    ETo_HS</span>
+<span id="cb23-7"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb23-8"><a></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb23-9"><a></a>    <span class="at">cols =</span> <span class="fu">c</span>(</span>
+<span id="cb23-10"><a></a>      ETo_PM,</span>
+<span id="cb23-11"><a></a>      ETo_HS</span>
+<span id="cb23-12"><a></a>    ),</span>
+<span id="cb23-13"><a></a>    <span class="at">names_to =</span> <span class="st">"Metodo"</span>,</span>
+<span id="cb23-14"><a></a>    <span class="at">values_to =</span> <span class="st">"ETo"</span></span>
+<span id="cb23-15"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb23-16"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb23-17"><a></a>    <span class="at">Metodo =</span> <span class="fu">recode</span>(</span>
+<span id="cb23-18"><a></a>      Metodo,</span>
+<span id="cb23-19"><a></a>      <span class="at">ETo_PM =</span> <span class="st">"Penman-Monteith"</span>,</span>
+<span id="cb23-20"><a></a>      <span class="at">ETo_HS =</span> <span class="st">"Hargreaves-Samani"</span></span>
+<span id="cb23-21"><a></a>    )</span>
+<span id="cb23-22"><a></a>  )</span>
+<span id="cb23-23"><a></a></span>
+<span id="cb23-24"><a></a>grafico_metodos <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(</span>
+<span id="cb23-25"><a></a>  metodos_mensuales,</span>
+<span id="cb23-26"><a></a>  <span class="fu">aes</span>(</span>
+<span id="cb23-27"><a></a>    <span class="at">x =</span> mes,</span>
+<span id="cb23-28"><a></a>    <span class="at">y =</span> ETo,</span>
+<span id="cb23-29"><a></a>    <span class="at">color =</span> Metodo,</span>
+<span id="cb23-30"><a></a>    <span class="at">group =</span> Metodo</span>
+<span id="cb23-31"><a></a>  )</span>
+<span id="cb23-32"><a></a>) <span class="sc">+</span></span>
+<span id="cb23-33"><a></a>  <span class="fu">geom_line</span>(</span>
+<span id="cb23-34"><a></a>    <span class="at">linewidth =</span> <span class="dv">1</span></span>
+<span id="cb23-35"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb23-36"><a></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb23-37"><a></a>    <span class="at">size =</span> <span class="dv">2</span></span>
+<span id="cb23-38"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb23-39"><a></a>  <span class="fu">facet_wrap</span>(</span>
+<span id="cb23-40"><a></a>    <span class="sc">~</span> Sitio,</span>
+<span id="cb23-41"><a></a>    <span class="at">ncol =</span> <span class="dv">1</span></span>
+<span id="cb23-42"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb23-43"><a></a>  <span class="fu">labs</span>(</span>
+<span id="cb23-44"><a></a>    <span class="at">title =</span> <span class="st">"Comparación mensual de los métodos de ETo"</span>,</span>
+<span id="cb23-45"><a></a>    <span class="at">x =</span> <span class="st">"Mes"</span>,</span>
+<span id="cb23-46"><a></a>    <span class="at">y =</span> <span class="st">"ETo promedio (mm/día)"</span>,</span>
+<span id="cb23-47"><a></a>    <span class="at">color =</span> <span class="st">"Método"</span></span>
+<span id="cb23-48"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb23-49"><a></a>  <span class="fu">theme_bw</span>(</span>
+<span id="cb23-50"><a></a>    <span class="at">base_size =</span> <span class="dv">13</span></span>
+<span id="cb23-51"><a></a>  )</span>
+<span id="cb23-52"><a></a></span>
+<span id="cb23-53"><a></a><span class="fu">print</span>(grafico_metodos)</span>
+<span id="cb23-54"><a></a></span>
+<span id="cb23-55"><a></a><span class="fu">ggsave</span>(</span>
+<span id="cb23-56"><a></a>  <span class="st">"graficos/04_comparacion_metodos.png"</span>,</span>
+<span id="cb23-57"><a></a>  grafico_metodos,</span>
+<span id="cb23-58"><a></a>  <span class="at">width =</span> <span class="dv">8</span>,</span>
+<span id="cb23-59"><a></a>  <span class="at">height =</span> <span class="dv">7</span>,</span>
+<span id="cb23-60"><a></a>  <span class="at">dpi =</span> <span class="dv">300</span></span>
+<span id="cb23-61"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="section-4" class="slide level2 center">
+<h2></h2>
+<p><strong>ETo y ETc</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a></a>datos_ciclo <span class="ot">&lt;-</span> datos_eto <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a></a>  <span class="fu">filter</span>(</span>
+<span id="cb24-3"><a></a>    dia_ciclo <span class="sc">&gt;=</span> <span class="dv">1</span>,</span>
+<span id="cb24-4"><a></a>    dia_ciclo <span class="sc">&lt;=</span> <span class="dv">120</span></span>
+<span id="cb24-5"><a></a>  )</span>
+<span id="cb24-6"><a></a></span>
+<span id="cb24-7"><a></a><span class="co"># 19.5.1 Gráfico de evolucion del Kc --------------------</span></span>
+<span id="cb24-8"><a></a></span>
+<span id="cb24-9"><a></a>grafico_kc <span class="ot">&lt;-</span> datos_ciclo <span class="sc">|&gt;</span></span>
+<span id="cb24-10"><a></a>  <span class="fu">distinct</span>(</span>
+<span id="cb24-11"><a></a>    dia_ciclo,</span>
+<span id="cb24-12"><a></a>    Kc</span>
+<span id="cb24-13"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb24-14"><a></a>  <span class="fu">ggplot</span>(</span>
+<span id="cb24-15"><a></a>    <span class="fu">aes</span>(</span>
+<span id="cb24-16"><a></a>      <span class="at">x =</span> dia_ciclo,</span>
+<span id="cb24-17"><a></a>      <span class="at">y =</span> Kc</span>
+<span id="cb24-18"><a></a>    )</span>
+<span id="cb24-19"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb24-20"><a></a>  <span class="fu">geom_line</span>(</span>
+<span id="cb24-21"><a></a>    <span class="at">linewidth =</span> <span class="dv">1</span></span>
+<span id="cb24-22"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb24-23"><a></a>  <span class="fu">geom_vline</span>(</span>
+<span id="cb24-24"><a></a>    <span class="at">xintercept =</span> <span class="fu">c</span>(</span>
+<span id="cb24-25"><a></a>      <span class="dv">20</span>,</span>
+<span id="cb24-26"><a></a>      <span class="dv">50</span>,</span>
+<span id="cb24-27"><a></a>      <span class="dv">90</span></span>
+<span id="cb24-28"><a></a>    ),</span>
+<span id="cb24-29"><a></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span></span>
+<span id="cb24-30"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb24-31"><a></a>  <span class="fu">annotate</span>(</span>
+<span id="cb24-32"><a></a>    <span class="st">"text"</span>,</span>
+<span id="cb24-33"><a></a>    <span class="at">x =</span> <span class="dv">10</span>,</span>
+<span id="cb24-34"><a></a>    <span class="at">y =</span> <span class="fl">1.25</span>,</span>
+<span id="cb24-35"><a></a>    <span class="at">label =</span> <span class="st">"Inicial"</span></span>
+<span id="cb24-36"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb24-37"><a></a>  <span class="fu">annotate</span>(</span>
+<span id="cb24-38"><a></a>    <span class="st">"text"</span>,</span>
+<span id="cb24-39"><a></a>    <span class="at">x =</span> <span class="dv">35</span>,</span>
+<span id="cb24-40"><a></a>    <span class="at">y =</span> <span class="fl">1.25</span>,</span>
+<span id="cb24-41"><a></a>    <span class="at">label =</span> <span class="st">"Desarrollo"</span></span>
+<span id="cb24-42"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb24-43"><a></a>  <span class="fu">annotate</span>(</span>
+<span id="cb24-44"><a></a>    <span class="st">"text"</span>,</span>
+<span id="cb24-45"><a></a>    <span class="at">x =</span> <span class="dv">70</span>,</span>
+<span id="cb24-46"><a></a>    <span class="at">y =</span> <span class="fl">1.25</span>,</span>
+<span id="cb24-47"><a></a>    <span class="at">label =</span> <span class="st">"Media"</span></span>
+<span id="cb24-48"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb24-49"><a></a>  <span class="fu">annotate</span>(</span>
+<span id="cb24-50"><a></a>    <span class="st">"text"</span>,</span>
+<span id="cb24-51"><a></a>    <span class="at">x =</span> <span class="dv">105</span>,</span>
+<span id="cb24-52"><a></a>    <span class="at">y =</span> <span class="fl">1.25</span>,</span>
+<span id="cb24-53"><a></a>    <span class="at">label =</span> <span class="st">"Final"</span></span>
+<span id="cb24-54"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb24-55"><a></a>  <span class="fu">labs</span>(</span>
+<span id="cb24-56"><a></a>    <span class="at">title =</span> <span class="st">"Variación del coeficiente de cultivo"</span>,</span>
+<span id="cb24-57"><a></a>    <span class="at">subtitle =</span> <span class="st">"Curva didáctica de Kc durante un ciclo de 120 días"</span>,</span>
+<span id="cb24-58"><a></a>    <span class="at">x =</span> <span class="st">"Día del ciclo"</span>,</span>
+<span id="cb24-59"><a></a>    <span class="at">y =</span> <span class="st">"Coeficiente de cultivo (Kc)"</span></span>
+<span id="cb24-60"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb24-61"><a></a>  <span class="fu">scale_x_continuous</span>(</span>
+<span id="cb24-62"><a></a>    <span class="at">breaks =</span> <span class="fu">seq</span>(</span>
+<span id="cb24-63"><a></a>      <span class="dv">0</span>,</span>
+<span id="cb24-64"><a></a>      <span class="dv">120</span>,</span>
+<span id="cb24-65"><a></a>      <span class="at">by =</span> <span class="dv">10</span></span>
+<span id="cb24-66"><a></a>    )</span>
+<span id="cb24-67"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb24-68"><a></a>  <span class="fu">theme_bw</span>(</span>
+<span id="cb24-69"><a></a>    <span class="at">base_size =</span> <span class="dv">13</span></span>
+<span id="cb24-70"><a></a>  )</span>
+<span id="cb24-71"><a></a></span>
+<span id="cb24-72"><a></a><span class="fu">print</span>(grafico_kc)</span>
+<span id="cb24-73"><a></a></span>
+<span id="cb24-74"><a></a></span>
+<span id="cb24-75"><a></a><span class="fu">ggsave</span>(</span>
+<span id="cb24-76"><a></a>  <span class="st">"graficos/evolucion_Kc.png"</span>,</span>
+<span id="cb24-77"><a></a>  grafico_kc,</span>
+<span id="cb24-78"><a></a>  <span class="at">width =</span> <span class="dv">10</span>,</span>
+<span id="cb24-79"><a></a>  <span class="at">height =</span> <span class="dv">8</span>,</span>
+<span id="cb24-80"><a></a>  <span class="at">dpi =</span> <span class="dv">300</span></span>
+<span id="cb24-81"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="section-5" class="slide level2 center">
+<h2></h2>
+<p><strong>Gráfico comparativo ETo y ETc</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a></a>datos_ciclo_largo <span class="ot">&lt;-</span> datos_ciclo <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a></a>  <span class="fu">select</span>(</span>
+<span id="cb25-3"><a></a>    Sitio,</span>
+<span id="cb25-4"><a></a>    dia_ciclo,</span>
+<span id="cb25-5"><a></a>    ETo_PM,</span>
+<span id="cb25-6"><a></a>    ETc</span>
+<span id="cb25-7"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb25-8"><a></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb25-9"><a></a>    <span class="at">cols =</span> <span class="fu">c</span>(</span>
+<span id="cb25-10"><a></a>      ETo_PM,</span>
+<span id="cb25-11"><a></a>      ETc</span>
+<span id="cb25-12"><a></a>    ),</span>
+<span id="cb25-13"><a></a>    <span class="at">names_to =</span> <span class="st">"Variable"</span>,</span>
+<span id="cb25-14"><a></a>    <span class="at">values_to =</span> <span class="st">"Evapotranspiracion"</span></span>
+<span id="cb25-15"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb25-16"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb25-17"><a></a>    <span class="at">Variable =</span></span>
+<span id="cb25-18"><a></a>      <span class="fu">recode</span>(</span>
+<span id="cb25-19"><a></a>        Variable,</span>
+<span id="cb25-20"><a></a>        <span class="at">ETo_PM =</span> <span class="st">"ETo de referencia"</span>,</span>
+<span id="cb25-21"><a></a>        <span class="at">ETc =</span> <span class="st">"ETc del cultivo"</span></span>
+<span id="cb25-22"><a></a>      )</span>
+<span id="cb25-23"><a></a>  )</span>
+<span id="cb25-24"><a></a></span>
+<span id="cb25-25"><a></a>grafico_etc <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(</span>
+<span id="cb25-26"><a></a>  datos_ciclo_largo,</span>
+<span id="cb25-27"><a></a>  <span class="fu">aes</span>(</span>
+<span id="cb25-28"><a></a>    <span class="at">x =</span> dia_ciclo,</span>
+<span id="cb25-29"><a></a>    <span class="at">y =</span> Evapotranspiracion,</span>
+<span id="cb25-30"><a></a>    <span class="at">color =</span> Variable</span>
+<span id="cb25-31"><a></a>  )</span>
+<span id="cb25-32"><a></a>) <span class="sc">+</span></span>
+<span id="cb25-33"><a></a>  <span class="fu">geom_line</span>(</span>
+<span id="cb25-34"><a></a>    <span class="at">linewidth =</span> <span class="fl">0.9</span></span>
+<span id="cb25-35"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb25-36"><a></a>  <span class="fu">geom_vline</span>(</span>
+<span id="cb25-37"><a></a>    <span class="at">xintercept =</span> <span class="fu">c</span>(</span>
+<span id="cb25-38"><a></a>      <span class="dv">20</span>,</span>
+<span id="cb25-39"><a></a>      <span class="dv">50</span>,</span>
+<span id="cb25-40"><a></a>      <span class="dv">90</span></span>
+<span id="cb25-41"><a></a>    ),</span>
+<span id="cb25-42"><a></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span>,</span>
+<span id="cb25-43"><a></a>    <span class="at">alpha =</span> <span class="fl">0.6</span></span>
+<span id="cb25-44"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb25-45"><a></a>  <span class="fu">facet_wrap</span>(</span>
+<span id="cb25-46"><a></a>    <span class="sc">~</span> Sitio,</span>
+<span id="cb25-47"><a></a>    <span class="at">ncol =</span> <span class="dv">1</span></span>
+<span id="cb25-48"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb25-49"><a></a>  <span class="fu">labs</span>(</span>
+<span id="cb25-50"><a></a>    <span class="at">title =</span> <span class="st">"Efecto del coeficiente de cultivo sobre la evapotranspiración"</span>,</span>
+<span id="cb25-51"><a></a>    <span class="at">subtitle =</span> <span class="st">"Comparación entre la ETo de referencia y la ETc durante el ciclo"</span>,</span>
+<span id="cb25-52"><a></a>    <span class="at">x =</span> <span class="st">"Día del ciclo"</span>,</span>
+<span id="cb25-53"><a></a>    <span class="at">y =</span> <span class="st">"Evapotranspiración (mm/día)"</span>,</span>
+<span id="cb25-54"><a></a>    <span class="at">color =</span> <span class="cn">NULL</span></span>
+<span id="cb25-55"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb25-56"><a></a>  <span class="fu">scale_x_continuous</span>(</span>
+<span id="cb25-57"><a></a>    <span class="at">breaks =</span> <span class="fu">seq</span>(</span>
+<span id="cb25-58"><a></a>      <span class="dv">0</span>,</span>
+<span id="cb25-59"><a></a>      <span class="dv">120</span>,</span>
+<span id="cb25-60"><a></a>      <span class="at">by =</span> <span class="dv">10</span></span>
+<span id="cb25-61"><a></a>    )</span>
+<span id="cb25-62"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb25-63"><a></a>  <span class="fu">theme_bw</span>(</span>
+<span id="cb25-64"><a></a>    <span class="at">base_size =</span> <span class="dv">13</span></span>
+<span id="cb25-65"><a></a>  )</span>
+<span id="cb25-66"><a></a></span>
+<span id="cb25-67"><a></a><span class="fu">print</span>(grafico_etc)</span>
+<span id="cb25-68"><a></a></span>
+<span id="cb25-69"><a></a><span class="fu">ggsave</span>(</span>
+<span id="cb25-70"><a></a>  <span class="st">"graficos/06_eto_etc_ciclo.png"</span>,</span>
+<span id="cb25-71"><a></a>  grafico_etc,</span>
+<span id="cb25-72"><a></a>  <span class="at">width =</span> <span class="dv">10</span>,</span>
+<span id="cb25-73"><a></a>  <span class="at">height =</span> <span class="dv">8</span>,</span>
+<span id="cb25-74"><a></a>  <span class="at">dpi =</span> <span class="dv">300</span></span>
+<span id="cb25-75"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="exportamos-los-resultados" class="slide level2 center">
+<h2>Exportamos los resultados</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a></a>openxlsx<span class="sc">::</span><span class="fu">write.xlsx</span>(</span>
+<span id="cb26-2"><a></a>  <span class="fu">list</span>(</span>
+<span id="cb26-3"><a></a>    <span class="at">datos_diarios =</span></span>
+<span id="cb26-4"><a></a>      datos_eto,</span>
+<span id="cb26-5"><a></a></span>
+<span id="cb26-6"><a></a>    <span class="at">resumen_inicial =</span></span>
+<span id="cb26-7"><a></a>      resumen_inicial,</span>
+<span id="cb26-8"><a></a></span>
+<span id="cb26-9"><a></a>    <span class="at">resumen_general =</span></span>
+<span id="cb26-10"><a></a>      resumen_general,</span>
+<span id="cb26-11"><a></a></span>
+<span id="cb26-12"><a></a>    <span class="at">resumen_mensual =</span></span>
+<span id="cb26-13"><a></a>      resumen_mensual,</span>
+<span id="cb26-14"><a></a></span>
+<span id="cb26-15"><a></a>    <span class="at">comparacion_metodos =</span></span>
+<span id="cb26-16"><a></a>      metricas_metodos,</span>
+<span id="cb26-17"><a></a></span>
+<span id="cb26-18"><a></a>    <span class="at">resumen_ciclo =</span></span>
+<span id="cb26-19"><a></a>      resumen_ciclo</span>
+<span id="cb26-20"><a></a>  ),</span>
+<span id="cb26-21"><a></a>  <span class="at">file =</span></span>
+<span id="cb26-22"><a></a>    <span class="st">"resultados/resultados_practica_evapotranspiracion.xlsx"</span>,</span>
+<span id="cb26-23"><a></a>  <span class="at">overwrite =</span> <span class="cn">TRUE</span></span>
+<span id="cb26-24"><a></a>)</span>
+<span id="cb26-25"><a></a></span>
+<span id="cb26-26"><a></a></span>
+<span id="cb26-27"><a></a>readr<span class="sc">::</span><span class="fu">write_csv</span>(</span>
+<span id="cb26-28"><a></a>  datos_eto,</span>
+<span id="cb26-29"><a></a>  <span class="st">"resultados/datos_diarios_evapotranspiracion.csv"</span></span>
+<span id="cb26-30"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="ahora-es-tu-turno" class="slide level2 center">
+<h2>Ahora es tu turno:</h2>
+<p>1.Ejecute el script, genere los archivos producto del procesamiento y los gráficos, cambiando los nombres de las localidades y las coordenadas en las líneas de comando donde se lo solicite.</p>
+<p>2.Realice un informe donde muestre los resultados del procesamiento, respondiendo las preguntas a continuación.👉</p>
+<p>3.Cargue este informe en el apartado correspondiente del campus virtual</p>
+</section>
+<section id="section-6" class="slide level2">
+<h2></h2>
+<ul>
+<li><p>Compare el comportamiento anual de la ETo entre localidades. ¿Cuál sitio presenta una estacionalidad más marcada y qué factores climáticos podrían explicarla?</p></li>
+<li><p>¿En qué meses se registran los valores más altos y más bajos de ETo en cada localidad? Relacione estos resultados con las diferencias entre un clima tropical y uno mediterráneo.</p></li>
+<li><p>Analice la contribución de los componentes radiativo y aerodinámico de Penman-Monteith. ¿Cuál predomina en cada sitio y cómo influye en la ETo estimada?</p></li>
+<li><p>Compare los resultados obtenidos mediante Penman-Monteith y Hargreaves-Samani. ¿En qué localidad se observan mayores diferencias entre ambos métodos y por qué?</p></li>
+<li><p>A partir del sesgo, MAE, RMSE y R², evalúe el comportamiento del método Hargreaves-Samani respecto a Penman-Monteith en cada localidad.</p></li>
+</ul>
+</section>
+<section id="section-7" class="slide level2">
+<h2></h2>
+<ul>
+<li><p>Analice la curva de Kc durante las cuatro etapas del cultivo. ¿Cómo influyen los cambios del coeficiente de cultivo sobre la ETc?</p></li>
+<li><p>Explique por qué la ETc es inferior a la ETo durante la etapa inicial y puede superar la ETo durante la etapa media del ciclo.</p></li>
+<li><p>Compare la ETo acumulada y la ETc acumulada del ciclo entre localidades. ¿En cuál localidad sería mayor la demanda de agua del cultivo y qué implicaciones tendría para el manejo del riego?</p></li>
+</ul>
+
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="https://www.r-project.org/logo/Rlogo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

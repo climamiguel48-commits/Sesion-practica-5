@@ -1,0 +1,93 @@
+/*-- scss:rules --*/
+
+.reveal {
+  font-size: 24px;
+}
+
+.reveal h1 {
+  font-size: 1.8em;
+}
+
+.reveal h2 {
+  font-size: 1.35em;
+}
+
+.reveal h3 {
+  font-size: 1.05em;
+}
+
+.reveal p, .reveal li {
+  line-height: 1.22;
+}
+
+.reveal table {
+  font-size: 0.72em;
+}
+
+.reveal pre code {
+  font-size: 0.68em;
+  line-height: 1.15;
+}
+
+.key-message {
+  border-left: 8px solid #2b8cbe;
+  background: #eef7fb;
+  padding: 14px 18px;
+  margin-top: 14px;
+  border-radius: 10px;
+}
+
+.warning-box {
+  border-left: 8px solid #e67e22;
+  background: #fff4e6;
+  padding: 14px 18px;
+  margin-top: 14px;
+  border-radius: 10px;
+}
+
+.formula-box {
+  border-left: 8px solid #4b8b3b;
+  background: #f1f8ed;
+  padding: 12px 18px;
+  margin-top: 12px;
+  border-radius: 10px;
+}
+
+.check-box {
+  border-left: 8px solid #2e7d32;
+  background: #edf7ed;
+  padding: 14px 18px;
+  margin-top: 14px;
+  border-radius: 10px;
+}
+
+.caption {
+  font-size: 0.58em;
+  color: #555;
+  margin-top: 6px;
+  text-align: center;
+}
+
+.smaller {
+  font-size: 0.78em;
+}
+
+.tiny {
+  font-size: 0.62em;
+}
+
+.center {
+  text-align: center;
+}
+
+.mermaid .nodeLabel p {
+  text-align: center !important;
+  margin: 0 !important;
+}
+
+.mermaid .nodeLabel {
+  text-align: center !important;
+}
+.texto-derecha {
+  text-align: right;
+}
